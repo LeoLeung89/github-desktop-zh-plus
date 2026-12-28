@@ -92,7 +92,10 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  const target=(x.target||[]).filter(t=>typeof t==='string'&&/^[a-zA-Z0-9 一-龥-]{1,32}$/.test(t)).slice(0,2).join(' / ')
  if(smoke)return {ids,report:'隔离测试 · '+agent.prompt(ids,target)}
  await Promise.all(ids.map(k=>c.repo(k)))
- return agent.start(ids,target,send)
+ return agent.start(ids,target,(k,j)=>{
+ send(k,j)
+ if(j.success&&j.thread)setTimeout(()=>shell.openExternal('codex://threads/'+j.thread).catch(()=>send('progress','请点击「在 Codex 中打开对话」')),750)
+ })
  }
  case 'stopJob':agent.stop();return
  case 'copyTask':{
