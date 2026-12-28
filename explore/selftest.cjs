@@ -1,0 +1,41 @@
+const {app}=require('electron'),fs=require('fs'),path=require('path'),os=require('os')
+const mode=process.env.LEO_ZH_CHECK,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'desktop-zh-smoke-'))
+app.setPath('userData',tmp)
+app.on('quit',()=>{try{fs.rmSync(tmp,{recursive:true,force:true})}catch{}})
+app.on('browser-window-created',(_,w)=>{w.show=()=>{};w.showInactive=()=>{}})
+const sleep=n=>new Promise(r=>setTimeout(r,n))
+async function wait(wc,fn){
+ let text=''
+ for(let i=0;i<65;i++){
+ await sleep(300)
+ text=await wc.executeJavaScript('document.body?.innerText||""')
+ if(fn(text))return text
+ }
+ throw Error('未出现目标内容 '+text.slice(0,320))
+}
+exports.run=async(host,get)=>{
+ const h=host.webContents,js=s=>h.executeJavaScript(s)
+ try{
+ if(mode==='repo'){
+ await wait(h,x=>x.includes('添加本地仓库')&&x.includes('添加仓库'))
+ await js('Array.from(document.querySelectorAll("button")).find(b=>b.innerText.trim()==="添加仓库").click()')
+ const t=await wait(h,x=>x.includes('Desktop-Demo')&&x.includes('当前仓库')&&x.includes('当前分支')&&x.includes('历史记录'))
+ console.log('REPO_OK',t.slice(0,350))
+ }else{
+ await wait(h,x=>x.includes('跳过这一步')&&x.includes('登录 GitHub.com')&&x.includes('本机仓库与同步'))
+ console.log('WORK_OK')
+ }
+ if(mode!=='work'){
+ await js('document.querySelector("#leoNav [data-key=system]").click()')
+ await sleep(800)
+ const inner=get().webContents
+ await wait(inner,x=>x.includes('检测网络')&&x.includes('本机 AI'))
+ await inner.executeJavaScript('document.querySelector("#work").click()')
+ await sleep(550)
+ if(!await js('document.querySelector("#leoNav .selected").dataset.key==="home"'))throw Error('未能返回仓库')
+ console.log('EXPLORE_OK')
+ }
+ app.exit(0)
+ }catch(e){console.error(e.message);app.exit(1)}
+}
+setTimeout(()=>app.exit(1),50000)

@@ -1,0 +1,5 @@
+GitHub Desktop 4.0.1 MIT https://github.com/desktop/desktop
+Unofficial local modification. GPL-3.0 translation data: https://raw.githubusercontent.com/lldwb/github-desktop-zh-cn/HEAD/dictionaries/4.0.1/zh-CN.json
+SHA256 e4beb95b5a338a2fcb22a5cb5c846f8147e71a3562f627cc7d1f06f978eac8a2
+See dict-LICENSE and apply.cjs
+Local inference via MLX Qwen2.5-1.5B-Instruct-4bit.

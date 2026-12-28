@@ -1,0 +1,5 @@
+#leoNav{position:fixed;z-index:50000;top:0;height:36px;left:0;right:0;padding:0 81px;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(110deg,#142b36,#204447);-webkit-app-region:drag}
+#leoNav button{font:500 12px/24px -apple-system,"PingFang SC",sans-serif;background:none;border:0;color:#e7f6f6;cursor:pointer;border-radius:7px;padding:0 15px;-webkit-app-region:no-drag}
+#leoNav button:hover{background:#386064}#leoNav button.selected{background:#a6ecd6;color:#133c39;font-weight:700}
+#desktop-app-container{position:absolute;top:36px;bottom:0;height:calc(100% - 36px)!important}
+body.platform-darwin #desktop-app-title-bar{display:none!important}
