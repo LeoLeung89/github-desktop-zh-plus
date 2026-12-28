@@ -67,7 +67,7 @@ function rank(name,arch=os.arch()){
 }
 async function release(id,ttl){
  await repo(id);try{let r=await api('repos/'+id+'/releases/latest',ttl)
- return {tag:r.tag_name,date:r.published_at?.slice(0,10),assets:r.assets.filter(x=>x.state==='uploaded'&&x.browser_download_url.startsWith('https://github.com/'+id+'/releases/download/')).map(x=>({name:x.name,url:x.browser_download_url,size:x.size,digest:x.digest,rank:rank(x.name)})).sort((a,b)=>b.rank-a.rank)}
+ return {tag:r.tag_name,date:r.published_at?.slice(0,10),assets:r.assets.filter(x=>x.state==='uploaded'&&x.browser_download_url.toLowerCase().startsWith('https://github.com/'+id.toLowerCase()+'/releases/download/')).map(x=>({name:x.name,url:x.browser_download_url,size:x.size,digest:x.digest,rank:rank(x.name)})).sort((a,b)=>b.rank-a.rank)}
  }catch(e){if(e.message.includes('未找到')||e.message.includes('404'))return {tag:'',assets:[]};throw e}
 }
 async function readme(id){await repo(id);let r=await api('repos/'+id+'/readme');if(!r.content)throw Error('说明文件过大，请打开原网页查看');return Buffer.from(r.content,'base64').toString('utf8')}
@@ -75,4 +75,4 @@ async function clone(id,base,git){
  await repo(id);let dest=path.join(base,id.replace('/','--'));if(fs.existsSync(dest))throw Error('该目录已经存在，请换一个目录')
  await run(git,['-c','credential.helper=','-c','core.hooksPath=/dev/null','clone','--','https://github.com/'+id+'.git',dest],{timeout:900000,env:{...process.env,GIT_EXEC_PATH:path.resolve(git,'../../libexec/git-core'),GIT_TEMPLATE_DIR:path.resolve(git,'../../share/git-core/templates'),GIT_TERMINAL_PROMPT:'0',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_LFS_SKIP_SMUDGE:'1'}});return dest
 }
-module.exports={repo,search,release,readme,query,valid,ai,clone,rank,data,root,api}
+module.exports={summary,repo,search,release,readme,query,valid,ai,clone,rank,data,root,api}

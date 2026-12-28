@@ -1,5 +1,6 @@
 const {app,BrowserWindow,Menu,ipcMain,shell,dialog,Notification}=require('electron')
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process'),c=require('./core.cjs')
+const feed=require('./discover.cjs'),agent=require('./codex.cjs'),match=require('./match.js')
 const smoke=process.env.LEO_ZH_CHECK
 if(smoke)require('./selftest.cjs')
 app.setName('GitHub Desktop')
@@ -50,9 +51,9 @@ async function check(){
  }save();return fail}finally{checking=false}
 }
 const git=path.resolve(__dirname,'../git/bin/git')
-async function download(id,name){
+async function download(id,name,firmware=false){
  const r=await c.release(id),a=r.assets.find(x=>x.name===name)
- if(!a||!a.rank||path.basename(name)!==name)throw Error('无法确认这是 Mac 安装包')
+ if(!a||(firmware?!(match.binary(a.name)||match.firmwareZip(a.name,id)):!a.rank)||path.basename(name)!==name)throw Error('无法确认发布文件，请到项目发布页核实')
  const dest=await dialog.showSaveDialog(host,{title:'保存 '+id+' · '+r.tag,defaultPath:path.join(app.getPath('downloads'),name)})
  if(dest.canceled)return false
  const wc=win.webContents
@@ -83,6 +84,23 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  if(!win||e.sender!==win.webContents||e.senderFrame!==win.webContents.mainFrame)throw Error('窗口不匹配')
  const id=x.id?c.valid(x.id):null
  switch(op){
+ case 'refresh':if(!smoke)await feed.refresh(send);return
+ case 'firmware':return download(id,x.name,true)
+ case 'handoff':{
+ if(!Array.isArray(x.ids)||!x.ids.length||x.ids.length>3)throw Error('项目数量错误')
+ const ids=x.ids.map(c.valid)
+ const target=(x.target||[]).filter(t=>typeof t==='string'&&/^[a-zA-Z0-9 一-龥-]{1,32}$/.test(t)).slice(0,2).join(' / ')
+ if(smoke)return {ids,report:'隔离测试 · '+agent.prompt(ids,target)}
+ await Promise.all(ids.map(k=>c.repo(k)))
+ return agent.start(ids,target,send)
+ }
+ case 'stopJob':agent.stop();return
+ case 'copyTask':{
+ const text=Array.isArray(x.ids)?agent.prompt(x.ids.slice(0,3).map(c.valid),String(x.target||'').slice(0,70)):agent.get().text
+ if(text)require('electron').clipboard.writeText(text)
+ return
+ }
+ case 'thread':if(agent.get().thread)return shell.openExternal('codex://threads/'+agent.get().thread);return
  case 'maintenance':return maintenance(x)
  case 'photo':return require('./media.cjs').photo(id,x.index)
  case 'source':{
@@ -91,7 +109,7 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  if(url)return shell.openExternal(url)
  return
  }
- case 'state':return {...db,catalog:require('./media.cjs').catalog,smoke:!!smoke,arch:os.arch(),version:app.getVersion()}
+ case 'state':return {...db,feed:feed.snapshot(),job:agent.get(),catalog:require('./media.cjs').catalog,smoke:!!smoke,arch:os.arch(),version:app.getVersion()}
  case 'desktop':return desktop()
  case 'search':return c.search(x)
  case 'repo':return c.repo(id)
@@ -129,6 +147,12 @@ app.whenReady().then(()=>{
  host.on('closed',()=>{if(win&&!win.webContents.isDestroyed())win.webContents.close()})
  app.on('open-url',()=>{if(visible)desktop()})
  if(smoke)require('./selftest.cjs').run(host,()=>win)
+ if(!smoke){
+  const refresh=()=>feed.refresh(send)
+  setTimeout(refresh,2200)
+  setInterval(refresh,6*3600000)
+  app.on('before-quit',()=>agent.stop())
+ }
  if(!smoke&&db.notify&&db.stars.length)setTimeout(check,4000)
  setInterval(()=>{if(db.notify&&db.stars.length)check()},6*3600000)
 })

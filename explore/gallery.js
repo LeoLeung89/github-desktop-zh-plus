@@ -1,21 +1,22 @@
 let topic='esp',group='全部',picTurn=0
 const topics={esp:'ESP32 专题',mac:'Mac 应用',ai:'AI 工具',house:'智能家居',globe:'全站搜索'}
 const queries={ai:'topic:artificial-intelligence',house:'topic:home-assistant',globe:''}
-const groups={'全部':'','语音音频':'audio','相机视觉':'camera','屏幕交互':'display','智能家居':'home-assistant'}
+const groups={'全部':'','语音音频':'audio','相机视觉':'camera','屏幕交互':'display','智能家居':'home-assistant','运动控制':'robot','传感监测':'sensor','综合开发':'development'}
 function initTopics(){
  for(const b of document.querySelectorAll('aside button'))b.prepend(glyph(b.dataset.nav||b.dataset.icon))
  for(const [k,v] of Object.entries(topics)){
   const b=btn($('#topics'),v,()=>{topic=k;$('#query').value='';nav('explore')})
   b.dataset.topic=k;b.prepend(glyph(k))
  }
- for(const k of Object.keys(groups))btn($('#quick'),k,()=>{group=k;render()})
- for(const k of ['S3','S31','P4','C3','C5','C6','ESP32','通用库'])$('#chip').add(new Option(k==='ESP32'?'初代 ESP32':k==='通用库'?k:'ESP32-'+k,k))
+ for(const k of Object.keys(groups))btn($('#quick'),k,()=>{group=k;page=1;render()})
+ for(const k of ['S3','S31','S2','H2','P4','C3','C5','C6','ESP32','通用库'])$('#chip').add(new Option(k==='ESP32'?'初代 ESP32':k==='通用库'?k:'ESP32-'+k,k))
  $('#exitPic').append(glyph('close'));$('#exitPic').onclick=()=>$('#light').close()
  $('#light').onclose=()=>{picTurn++;$('#stage').replaceChildren()}
  $('#close').prepend(glyph('back'))
 }
 function setFilters(){
  const discovery=view==='explore',esp=discovery&&topic==='esp',preset=esp||discovery&&topic==='mac'
+ $('#hub').hidden=$('#feedTime').hidden=!esp
  $('#topics').hidden=!discovery
  $('#filters').hidden=!discovery&&view!=='trend'||discovery&&topic==='mac'
  $('#quick').hidden=$('#chip').hidden=!esp
@@ -26,6 +27,7 @@ function setFilters(){
  return preset
 }
 function presetList(){
+ if(topic==='esp')return espList()
  const chip=$('#chip').value
  last=db.catalog.filter(r=>r.scope===topic&&(topic!=='esp'||(group==='全部'||group===r.group)&&(!chip||r.chips.includes(chip))))
  $('#title').textContent=topics[topic]+' · '+last.length+' 个项目'
@@ -65,17 +67,19 @@ function list(items){
  for(const item of items){
   const entry=db.catalog.find(x=>x.id.toLowerCase()===item.id.toLowerCase())
   const r=entry?{...entry,...item,name:entry.name,desc:entry.desc}:item
+  if(!r.scope&&isBoard(r))Object.assign(r,enrich(r))
   const card=node('div',null,'card',rows)
   const b=btn(card,'',()=>openRepo(r),'cover');b.repo=r;b.setAttribute('aria-label',r.id+' 项目图片');covers.observe(b)
   saveBtn(card,r.id,true)
   const info=node('div',null,'grow',card);info.onclick=e=>{if(!e.target.closest('button'))openRepo(r)}
-  const title=btn(info,r.name||r.id.split('/')[1],()=>openRepo(r),'name');title.title=r.id
+  const title=btn(info,r.name||(/^(firmware|esp32|examples|arduino)$/i.test(r.id.split('/')[1])?r.id:r.id.split('/')[1]),()=>openRepo(r),'name');title.title=r.id
   const abstract=node('p',entry?r.desc:modelCache.has(r.id)?'机译 · '+modelCache.get(r.id):r.desc||'作者未填写简介','',info)
   abstract.title=r.desc||'';if(!entry)abstract.dataset.id=r.id
   const m=node('div',null,'meta',info)
   node('b',r.stage||r.lang||'源码','',m)
-  node('span',r.chips?.join(' / ')||r.id.split('/')[0],'',m).title=r.chips?.join(' / ')||r.id
+  node('span',r.chips?.join(' / ')||r.group||r.id.split('/')[0],'',m).title=r.chips?.join(' / ')||r.id
   node('small','★ '+r.stars.toLocaleString(),'',m)
+  projectButtons(node('div',null,'cardtools',card),r)
  }
 }
 async function showPic(r,i,count){

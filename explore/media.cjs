@@ -43,6 +43,7 @@ async function urls(id){
  return lists.get(id)
 }
 const key=s=>crypto.createHash('sha256').update(s).digest('hex')
+const pinned=new Set(catalog.flatMap(r=>r.photos).map(key))
 function mime(buf){
  const h=buf.subarray(0,12).toString('hex')
  if(h.startsWith('89504e470d0a1a0a'))return 'png'
@@ -80,7 +81,8 @@ async function load(url){
    fs.mkdirSync(dir,{recursive:true})
    const files=fs.readdirSync(dir).filter(k=>/^[a-f0-9]{64}$/.test(k)).map(k=>({k,...fs.statSync(path.join(dir,k))})).sort((a,b)=>a.mtimeMs-b.mtimeMs)
    let sum=files.reduce((v,x)=>v+x.size,b.length)
-   for(const x of files){if(sum<=180*1024*1024)break;fs.unlinkSync(path.join(dir,x.k));sum-=x.size}
+   for(const x of files){if(sum<=64*1024*1024)break;if(pinned.has(x.k))continue;fs.unlinkSync(path.join(dir,x.k));sum-=x.size}
+   if(sum>64*1024*1024)return 'data:image/'+mime(b)+';base64,'+b.toString('base64')
    fs.writeFileSync(f,b,{flag:'wx'})
   }catch{}
  }

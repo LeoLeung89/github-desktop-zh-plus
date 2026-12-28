@@ -35,3 +35,20 @@ dialog{margin:0 0 0 auto;width:min(830px,87vw);height:100dvh;max-height:100dvh;b
 @media(max-height:720px){aside{gap:3px;padding:7px}aside button{padding:6px 0}aside .glyph{height:20px;width:20px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#202b37;--bg:#141d27;--text:#c0ccda;--ink:#f0f5fc;--muted:#a8b9ca;--green:#88e5c9;--mint:#1c473f;--rule:#374757;--pale:#293746}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#tools,#hub,.cardtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tools{margin-left:auto;flex:none}#arch{display:none}
+#hub{margin-bottom:12px}#hub button,#tools button{font-size:13px;padding:6px 12px}
+#hub .on,.cardtools .on,.actions .on{color:var(--green);background:var(--mint);border-color:var(--green)}
+#board{margin-left:auto;max-width:225px}#feedTime{display:block;margin-bottom:6px;font-size:12px}
+#quick button{padding:6px 9px}#filters{margin-bottom:9px}
+.cardtools{padding:0 15px 14px;justify-content:space-between;gap:6px}
+.cardtools button{padding:6px 10px;font-size:13px;flex:1}
+.cardtools button.primary{flex:1.45}
+#deskPanel{width:min(1000px,94vw);padding:20px 25px}
+#deskPanel>.line{position:sticky;top:-20px;padding:12px 0;background:var(--bg);z-index:3}
+table{table-layout:fixed;width:100%;background:var(--paper);border-collapse:collapse}
+td,th{padding:12px;border:1px solid var(--rule);vertical-align:top;text-align:left;overflow-wrap:anywhere;font-size:14px}
+th{width:110px;color:var(--green)}td button{display:block;padding:4px;margin-top:5px;font-size:12px}
+details{margin-top:13px}summary{cursor:pointer;color:var(--green);font-weight:600}
+.panel select{max-width:100%}#panelBody{overflow-wrap:anywhere}#panelBody p{margin-top:10px}
+@media(max-width:1110px){#quick{gap:3px}#quick button{padding:6px;font-size:13px}#hub{gap:5px}#hub button{padding:6px 9px}#board{max-width:170px}header{gap:12px}kbd{display:none}}
