@@ -98,7 +98,7 @@ def build(archive,lang,source,icon,v,tmp):
  counts=run(NODE,'--expose-internals',dst/'apply.cjs',r/'app')
  for f in dst.iterdir():
   if f.suffix in ('.js','.cjs'):run(NODE,'--check',f)
- for f in ['start.cjs','core.cjs','preload.cjs','ui.js','index.html','ui.css','ai.py','update.py','apply.cjs','dict-LICENSE','maintenance.cjs','system-ui.js','selftest.cjs','tabs.js','tabs.css']:
+ for f in ['start.cjs','core.cjs','preload.cjs','ui.js','index.html','ui.css','ai.py','update.py','apply.cjs','dict-LICENSE','maintenance.cjs','system-ui.js','selftest.cjs','tabs.js','tabs.css','gallery.js','icons.js','catalog.json','media.cjs']:
   must((dst/f).read_bytes()==(source/f).read_bytes(),'增强功能复制校验失败')
  run('/usr/bin/codesign','--force','--sign','-',a)
  verify(a);smoke(a);return a,counts

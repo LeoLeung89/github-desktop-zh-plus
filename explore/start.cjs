@@ -16,7 +16,7 @@ let db={stars:[],downloads:[],clones:[],notify:true};if(fs.existsSync(file))Obje
 const save=()=>{fs.writeFileSync(file+'.tmp',JSON.stringify(db),{mode:0o600});fs.renameSync(file+'.tmp',file);send('state',db)}
 let visible=false,page='explore',loaded=false
 function send(k,v){if(k==='maintenance'&&v.pending)host?.webContents.send('leo-ready');if(win&&!win.webContents.isDestroyed())win.webContents.send('news',k,v)}
-function bounds(){if(win&&visible){const [width,height]=host.getContentSize();win.setBounds({x:0,y:36,width,height:Math.max(1,height-36)})}}
+function bounds(){if(win&&visible){const [width,height]=host.getContentSize();win.setBounds({x:0,y:44,width,height:Math.max(1,height-44)})}}
 function desktop(p){
  if(visible){host.contentView.removeChildView(win);visible=false}
  host.webContents.send('leo-active','home');host.webContents.focus()
@@ -84,7 +84,14 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  const id=x.id?c.valid(x.id):null
  switch(op){
  case 'maintenance':return maintenance(x)
- case 'state':return {...db,smoke:!!smoke,arch:os.arch(),version:app.getVersion()}
+ case 'photo':return require('./media.cjs').photo(id,x.index)
+ case 'source':{
+ if(!Number.isInteger(x.index))throw Error('无效图片')
+ const url=(await require('./media.cjs').urls(id))[x.index]
+ if(url)return shell.openExternal(url)
+ return
+ }
+ case 'state':return {...db,catalog:require('./media.cjs').catalog,smoke:!!smoke,arch:os.arch(),version:app.getVersion()}
  case 'desktop':return desktop()
  case 'search':return c.search(x)
  case 'repo':return c.repo(id)

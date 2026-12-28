@@ -8,9 +8,23 @@ function btn(parent,name,fn,cl){let b=node('button',name,cl,parent);b.onclick=as
 function date(t){return new Date(t).toLocaleString('zh-CN',{hour12:false})}
 function star(id){return db.stars.find(s=>s.id===id)}
 function status(){ $('#badge').textContent=db.stars.filter(s=>s.new).length||'' }
-function saveBtn(p,id){let b=btn(p,'',async()=>{db.stars=await call('star',{id});refresh();if(['stars','updates'].includes(view))render();else list(last);toast(star(id)?'已加入本机收藏':'已取消本机收藏')})
-function refresh(){b.textContent=star(id)?'★ 已收藏':'☆ 收藏';b.className=star(id)?'fav':''}refresh()}
+function saveBtn(p,id,icon=false){
+ const b=btn(p,'',async()=>{db.stars=await call('star',{id});refresh();if(view==='stars'&&!dlg.open)render();toast(star(id)?'已加入本机收藏':'已取消本机收藏')})
+ b.dataset.save=id
+ function refresh(){
+  for(const el of document.querySelectorAll('[data-save]'))if(el.dataset.save===id){
+   el.classList.toggle('fav',!!star(id));el.title=star(id)?'取消收藏':'加入收藏';el.setAttribute('aria-label',el.title)
+   if(!el.classList.contains('mark'))el.textContent=star(id)?'★ 已收藏':'☆ 收藏'
+  }
+ }
+ if(icon){b.className='mark';b.append(glyph('bookmark'))}
+ refresh()
+}
 function meta(r){return '★ '+r.stars.toLocaleString()+'　 ·　'+(r.lang||'未标注语言')+'　 ·　'+(r.license==='NOASSERTION'?'请查阅项目许可':r.license||'未标注许可')+'　 ·　'+r.date+' 更新'}
+function invented(v,src,id){
+ const words=v.match(/[a-zA-Z][a-zA-Z0-9_-]{3,}/g)||[]
+ return words.some(w=>!(src+' '+id).toLowerCase().includes(w.toLowerCase()))
+}
 let listSession=0
 async function localizeList(session){
  for(const el of rows.querySelectorAll('.grow p')){
@@ -19,40 +33,26 @@ async function localizeList(session){
  if(!id||!el.title||/[一-龥]{5}/.test(el.title)||modelCache.has(id))continue
  try{
  const v=await call('ai',{mode:'intro',text:el.title.slice(0,500)})
- if(v){modelCache.set(id,v);el.textContent=v}
+ if(v&&!invented(v,el.title,id)){modelCache.set(id,v);el.textContent='机译 · '+v}
  }catch{return}
- }
-}
-function list(items){
- const session=++listSession;setTimeout(()=>localizeList(session),500)
- rows.replaceChildren()
- if(!items.length)node('div',view==='stars'?'在项目旁点击「收藏」，就能在这里找到它。':'没有匹配的项目，请缩短关键词或放宽筛选。','panel',rows)
- for(const r of items){
- const card=node('div',null,'card',rows),[owner,name]=r.id.split('/')
- node('div',name.slice(0,2).toUpperCase(),'avatar',card)
- const info=node('div',null,'grow',card)
- btn(info,owner+' / '+name,()=>openRepo(r),'name')
- const abstract=node('p',modelCache.get(r.id)||r.desc||'作者未填写简介','',info);abstract.title=r.desc;abstract.dataset.id=r.id
- node('small',meta(r),'',info)
- const side=node('div',null,'side',card);saveBtn(side,r.id);btn(side,'详情与下载',()=>openRepo(r))
  }
 }
 function panel(parent=rows){return node('section',null,'panel',parent)}
 function empty(text){if(!rows.childElementCount)node('div',text,'panel',rows)}
 async function render(){
  let t=++turn;const search=['explore','trend'].includes(view)
- $('#crumb').textContent=names[view];$('#hero').hidden=!search;$('#filters').hidden=!search;$('#days').hidden=view!=='trend';$('#sort').hidden=view==='trend'
- $('#hero h1').textContent=view==='trend'?'最近有哪些新项目？':'今天想找什么软件？'
+ $('#crumb').textContent=names[view];const preset=setFilters();covers.disconnect();rows.className=''
  document.querySelectorAll('[data-nav]').forEach(e=>e.classList.toggle('on',e.dataset.nav===view))
  $('#title').textContent=names[view];$('#subtitle').textContent='';rows.replaceChildren();$('#paging').replaceChildren();$('main').scrollTop=0
  if(search){
- let q=$('#query').value.trim(),trend=view==='trend',days=trend?Number($('#days').value):0
- $('#title').textContent=trend?'近期热门':q?'搜索结果':'热门 Mac 项目'
+ if(preset)return presetList()
+ let q=$('#query').value.trim()||(view==='explore'?queries[topic]:''),trend=view==='trend',days=trend?Number($('#days').value):0
+ $('#title').textContent=trend?'近期热门':topic==='globe'?'全站搜索':topics[topic]
  $('#subtitle').textContent='正在查询 GitHub…'
  try{
- const r=await call('search',{q:q||(trend?'':'topic:macos'),lang:$('#lang').value,stars:Number($('#stars').value),days,page,sort:trend?'stars':$('#sort').value})
+ const r=await call('search',{q,lang:$('#lang').value,stars:Number($('#stars').value),days,page,sort:trend?'stars':$('#sort').value})
  if(t!==turn)return
- $('#subtitle').textContent=(r.stale?'网络不通，以下为缓存结果　':'')+(trend?'近 '+days+' 天新建，按累计星标排序　·　':'')+(q&&q!==r.query?'检索词 '+r.query+'　·　':'')+r.total.toLocaleString()+' 个项目　·　第 '+page+' 页　 ·　简介由本机 AI 逐条翻译，悬停看原文'
+ $('#subtitle').textContent=(r.stale?'网络不通，以下为缓存结果　':'')+(trend?'近 '+days+' 天新建，按累计星标排序　·　':'')+(q&&q!==r.query?'检索词 '+r.query+'　·　':'')+r.total.toLocaleString()+' 个项目　·　第 '+page+' 页　 ·　机译仅供参考，悬停看原文'
  list(last=r.items)
  if(page>1)btn($('#paging'),'上一页',()=>{page--;return render()})
  if(page*12<Math.min(996,r.total))btn($('#paging'),'下一页',()=>{page++;return render()})
@@ -77,7 +77,7 @@ async function render(){
  }
  if(view==='system')return systemPanel()
  if(view==='help'){
- const a=panel();for(let [h,p] of [['想直接用软件','搜索用途 → 详情与下载 → 核对作者、系统和芯片 → 保存安装包。按文件名初筛，架构未注明的包需自行核对。应用不会替你安装或运行文件。'],['想修改开源软件','克隆会复制项目源码，默认放在外置盘 Projects/GitHub。克隆后到「已克隆项目」打开工作台。源代码通常需要编译，不能直接当成安装包使用。'],['想管理自己的项目','点顶部「本机仓库与同步」回到仓库列表。提交保存到本机，推送才会上传。网页登录后允许浏览器打开增强版即可返回。'],['中文与隐私','中文关键词由词表和本机 Qwen2.5 1.5B 处理，查询会发往 GitHub。通过本机 gh 读取公开仓库，不上传本地项目。模型只读项目资料，不执行其中的命令。AI 结果可能有误，请以原文为准。'],['更新与版本','此版本为非官方本地签名版本。请到左侧「增强版更新」检查版本与网络。收藏提醒只跟踪项目正式发布。翻译词典来自 lldwb/github-desktop-zh-cn，许可证保存在应用资源内。']]){node('h3',h,'',a);node('p',p,'',a)}
+ const a=panel();for(let [h,p] of [['找开发板项目','进入发现，先选用途和芯片。精选项目只列出已整理的芯片，更多型号请查项目说明。点击图片可放大，方向键切换。全站配图来自公开项目说明，可能包含示意图。加载时会连接图片来源并在本机缓存。'],['想直接用软件','搜索用途 → 点击项目标题 → 核对作者、系统和芯片 → 保存安装包。按文件名初筛，架构未注明的包需自行核对。应用不会替你安装或运行文件。'],['想修改开源软件','克隆会复制项目源码，默认放在外置盘 Projects/GitHub。克隆后到「已克隆项目」打开工作台。源代码通常需要编译，不能直接当成安装包使用。'],['想管理自己的项目','点顶部「本机仓库与同步」回到仓库列表。提交保存到本机，推送才会上传。网页登录后允许浏览器打开增强版即可返回。'],['中文与隐私','中文关键词由词表和本机 Qwen2.5 1.5B 处理，查询会发往 GitHub。通过本机 gh 读取公开仓库，不上传本地项目。模型只读项目资料，不执行其中的命令。AI 结果可能有误，请以原文为准。'],['更新与版本','此版本为非官方本地签名版本。请到左侧「增强版更新」检查版本与网络。收藏提醒只跟踪项目正式发布。翻译词典来自 lldwb/github-desktop-zh-cn，许可证保存在应用资源内。']]){node('h3',h,'',a);node('p',p,'',a)}
  btn(a,db.notify?'关闭收藏自动检查与通知':'开启收藏自动检查与通知',async()=>{await call('notify',{on:!db.notify});db=await call('state');render()})
  btn(a,'官方版本记录',()=>call('notes'))
  }
@@ -85,18 +85,26 @@ async function render(){
 function clean(s){return s.replace(/<[^>]{1,450}>/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim()}
 async function openRepo(r){
  detailTurn=turn;let id=r.id,n=++request;detail.replaceChildren();dlg.showModal();dlg.scrollTop=0
- node('h1',id,'',detail);node('small',meta(r),'',detail)
+ node('h1',r.name||id,'',detail);node('small',(r.name?id+'　·　':'')+meta(r),'',detail)
+ gallery(node('div',null,'gallery',detail),r)
+ const hardware=r.scope==='esp'||/esp32/i.test(id)
  const actions=node('div',null,'actions',detail);saveBtn(actions,id)
  btn(actions,'GitHub 网页 ↗',()=>call('external',{id}))
  btn(actions,'克隆源码',async b=>{b.textContent='正在克隆…';try{const p=await call('clone',{id});if(p){toast('克隆完成，已加入「已克隆项目」');btn(actions,'打开本地项目',()=>call('manage',{path:p}),'primary')}}finally{b.textContent='克隆源码'}})
  const top=panel(detail);node('h3','项目简介','',top);node('p',r.desc||'作者未填写简介','',top)
- const intro=node('div',modelCache.get(id)||'正在用本机 AI 生成中文简介…','hint',top)
- const asset=panel(detail);node('h3','获取 Mac 版本','',asset);const note=node('p','正在查询最新正式版…','',asset)
+ const intro=node('div',r.note&&[r.stage,r.chips.join(' / '),r.note].join('　·　')||(modelCache.has(id)?'本机 AI 机译 · '+modelCache.get(id):'')||'正在用本机 AI 生成中文简介…','hint',top)
+ const asset=panel(detail);node('h3',hardware?'固件与开发资料':'获取 Mac 版本','',asset);const note=node('p','正在查询最新正式版…','',asset)
  btn(asset,'查看全部发布 ↗',()=>call('external',{id,releases:true}))
  const more=panel(detail);node('h3','项目说明　/　README','',more);const act=node('div',null,'actions',more),hint=node('small','加载中…','',more),out=node('pre','','',more);out.id='readout'
  let text='',rel=null
  const loadRel=call('release',{id}).then(a=>{
  rel=a;const files=a.assets.filter(f=>f.rank)
+ if(hardware){
+ const candidates=a.assets.filter(f=>/\.(bin|uf2|zip)$/i.test(f.name))
+ note.textContent=(a.tag?a.tag+'　'+a.date+'　':'暂无正式版。')+(candidates.length?'有 '+candidates.length+' 个候选文件，压缩包可能只包含源码。请在发布页核对板型、屏幕和烧录说明。':'未发现常见固件包，请查看项目说明。')
+ for(const f of candidates.slice(0,4))node('p',f.name,'',asset)
+ return
+ }
  note.textContent=!a.tag?'暂无正式发布版。可查阅 README 或克隆源码。':a.tag+'　'+a.date+(files.length?'　Mac 候选安装包':'　未找到匹配的 Mac 安装包。请查看发布页。')
  if(files.length){
  const block=node('div',null,'actions',asset),sel=node('select',null,'',block)
@@ -108,11 +116,11 @@ async function openRepo(r){
  try{text=await call('readme',{id})}catch(e){hint.textContent='README 不可用 · '+error(e)}
  if(n!==request)return
  const excerpt=clean(text).slice(0,3200)
- if(!modelCache.has(id)){
+ if(!r.note&&!modelCache.has(id)){
  let input=r.desc||excerpt.slice(0,550)
  if(!input)intro.textContent='暂无可供介绍的内容'
  else if(/[一-龥]{5}/.test(r.desc))intro.textContent='原简介已为中文'
- else call('ai',{mode:'intro',text:input}).then(v=>{intro.textContent=v;modelCache.set(id,v)}).catch(e=>intro.textContent=error(e))
+ else call('ai',{mode:'intro',text:input}).then(v=>{if(invented(v,input,id)){intro.textContent='译文含未核实的名称，请参考原文。';return}intro.textContent='本机 AI 机译 · '+v;modelCache.set(id,v)}).catch(e=>intro.textContent=error(e))
  }
  let job=0
  function original(){job++;out.textContent=text;if(text)hint.textContent='原文 · '+text.length.toLocaleString()+' 字符'}
@@ -129,16 +137,20 @@ async function openRepo(r){
  })
  }
  btn(act,'AI 分析',async()=>{const mine=++job;hint.textContent='本机正在分析项目…';out.textContent='';await loadRel
- try{const v=await call('ai',{mode:'analysis',text:[id,r.desc,r.license,'Mac '+db.arch,rel?.assets.filter(x=>x.rank).slice(0,3).map(x=>x.name),excerpt].join('\n')});if(mine===job){hint.textContent='基于简介、发布文件与 README 前段生成，仅供参考';out.textContent=v}}catch(e){hint.textContent=error(e)}
+ try{const v=await call('ai',{mode:'analysis',text:[id,r.desc,r.license,hardware?'ESP32 '+(r.chips||[]).join(' '):'Mac '+db.arch,rel?.assets.filter(x=>x.rank).slice(0,3).map(x=>x.name),excerpt].join('\n')});if(mine===job){hint.textContent='基于简介、发布文件与 README 前段生成，仅供参考';out.textContent=v}}catch(e){hint.textContent=error(e)}
  },'primary')
 }
-$('#close').onclick=()=>dlg.close();dlg.onclose=()=>{request++;$('#toast').hidden=true;document.body.append($('#toast'));if(detailTurn!==turn)return;if(['stars','updates'].includes(view))render();else list(last)}
-window.desk.listen((k,v)=>{if(k==='page'){if(dlg.open)dlg.close();nav(v);return}if(k==='maintenance'){if(view==='system')render();return}if(k==='progress')toast(v);else{Object.assign(db,v);status()}})
+$('#close').onclick=()=>dlg.close();dlg.onclose=()=>{request++;$('#toast').hidden=true;document.body.append($('#toast'));if(detailTurn!==turn)return;if(['stars','updates'].includes(view))render();else localizeList(listSession)}
+window.desk.listen((k,v)=>{if(k==='page'){if($('#light').open)$('#light').close();if(dlg.open)dlg.close();switchPage(v);return}if(k==='maintenance'){if(view==='system')render();return}if(k==='progress')toast(v);else{Object.assign(db,v);status()}})
 var viewStarted=false;function nav(v){viewStarted=true;view=v;page=1;if(db)render()}
-document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{if(view!==b.dataset.nav)$('#query').value='';nav(b.dataset.nav)})
+function switchPage(v){$('#query').value='';if(v==='explore'){topic='esp';group='全部';$('#chip').value=''}nav(v)}
+initTopics()
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>switchPage(b.dataset.nav))
 $('#work').onclick=()=>call('desktop')
-$('form').onsubmit=e=>{e.preventDefault();nav(view)}
+$('form').onsubmit=e=>{e.preventDefault();topic='globe';nav('explore')}
 $('#filters').onchange=()=>nav(view)
-for(let q of ['剪贴板 macOS','菜单栏','截图 macOS','视频下载','GitHub Desktop 汉化'])btn($('#quick'),q,()=>{$('#query').value=q;nav('explore')})
-document.onkeydown=e=>{if(e.metaKey&&e.key==='k'&&!dlg.open){if($('#hero').hidden)nav('explore');$('#query').focus();$('#query').select()}}
-call('state').then(r=>{db=r;$('#arch').textContent=(r.arch==='arm64'?'Apple 芯片':'Intel 芯片')+'　·　本机 AI';$('.brand small').textContent='中文增强版　'+r.version;status();if(!viewStarted)nav('explore');else render()})
+document.onkeydown=e=>{
+ if($('#light').open){if(e.key==='ArrowLeft')$('#previous')?.click();if(e.key==='ArrowRight')$('#next')?.click();return}
+ if(e.metaKey&&e.key==='k'&&!dlg.open){e.preventDefault();$('#query').focus();$('#query').select()}
+}
+call('state').then(r=>{db=r;$('#arch').textContent=(r.arch==='arm64'?'Apple 芯片':'Intel 芯片')+'　·　本机 AI';status();if(!viewStarted)nav('explore');else render()})

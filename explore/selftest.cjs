@@ -28,8 +28,12 @@ exports.run=async(host,get)=>{
  if(mode!=='work'){
  await js('document.querySelector("#leoNav [data-key=system]").click()')
  await sleep(800)
- const inner=get().webContents
- await wait(inner,x=>x.includes('检测网络')&&x.includes('本机 AI'))
+ const inner=get().webContents;inner.setBackgroundThrottling(false);h.setBackgroundThrottling(false);console.log('PANEL_TEST')
+ await wait(inner,x=>x.includes('检测网络')&&x.includes('自动更新与汉化'))
+ console.log('TOPIC_TEST');await js('document.querySelector("#leoNav [data-key=explore]").click()')
+ await wait(inner,x=>x.includes('ESP32 专题')&&x.includes('小智 AI'))
+ await inner.executeJavaScript('document.querySelector("[data-topic=mac]").click()')
+ await wait(inner,x=>x.includes('Stats 系统监视'))
  await inner.executeJavaScript('document.querySelector("#work").click()')
  await sleep(550)
  if(!await js('document.querySelector("#leoNav .selected").dataset.key==="home"'))throw Error('未能返回仓库')

@@ -1,0 +1,329 @@
+[
+  {
+    "id": "78/xiaozhi-esp32",
+    "name": "小智 AI",
+    "kind": "设备演示",
+    "scope": "esp",
+    "stage": "按板选固件",
+    "group": "语音音频",
+    "chips": [
+      "ESP32",
+      "S3",
+      "S31",
+      "P4",
+      "C3",
+      "C5",
+      "C6"
+    ],
+    "desc": "让带屏设备听懂人声，开口对话，还能接入摄像头。",
+    "note": "先对照开发板和屏幕版本选预编译包。源码需要 ESP-IDF 6.0.1 或更高版本，S31 需 6.1 或更高。语音服务另行配置。",
+    "stars": 35256,
+    "date": "2026-12-28",
+    "lang": "C++",
+    "license": "MIT",
+    "photos": [
+      "https://raw.githubusercontent.com/78/xiaozhi-esp32/main/docs/v1/lichuang-s3.jpg",
+      "https://raw.githubusercontent.com/78/xiaozhi-esp32/main/docs/v1/espbox3.jpg",
+      "https://raw.githubusercontent.com/78/xiaozhi-esp32/main/docs/v1/m5cores3.jpg",
+      "https://raw.githubusercontent.com/78/xiaozhi-esp32/main/docs/v1/atoms3r.jpg",
+      "https://raw.githubusercontent.com/78/xiaozhi-esp32/main/docs/v1/magiclick.jpg"
+    ]
+  },
+  {
+    "id": "lvgl/lvgl",
+    "name": "LVGL 图形界面",
+    "kind": "界面动图",
+    "scope": "esp",
+    "stage": "开发库",
+    "group": "屏幕交互",
+    "chips": [
+      "通用库"
+    ],
+    "desc": "用仪表、图表和动画搭建嵌入式触控界面。",
+    "note": "这是跨平台图形库。图片来自 LVGL 官方演示，不能据此判断某块 ESP32 的实机帧率。先匹配屏幕驱动、显存和输入设备。",
+    "stars": 25498,
+    "date": "2026-12-24",
+    "lang": "C",
+    "license": "MIT",
+    "photos": [
+      "https://github.com/user-attachments/assets/965e8b8b-d240-45ed-9744-bdd81785967d",
+      "https://github.com/user-attachments/assets/d83820ed-5448-494e-94c8-3ca1b4ddceb0",
+      "https://github.com/user-attachments/assets/8cef0f05-0ff1-4766-8dfd-1d15e47f181a"
+    ]
+  },
+  {
+    "id": "wled/WLED",
+    "name": "WLED 智能灯带",
+    "kind": "控制界面",
+    "scope": "esp",
+    "stage": "按板选固件",
+    "group": "智能家居",
+    "chips": [
+      "ESP32"
+    ],
+    "desc": "在手机和浏览器中调色、编排灯效、控制分区。",
+    "note": "在发布页核对 ESP32 目标变体。还需要可寻址灯带与匹配的电源，接线和供电以项目文档为准。",
+    "stars": 19369,
+    "date": "2026-12-28",
+    "lang": "C++",
+    "license": "EUPL-1.2",
+    "photos": [
+      "https://raw.githubusercontent.com/wled/WLED/main/images/macbook-pro-space-gray-on-the-wooden-table.jpg",
+      "https://raw.githubusercontent.com/wled/WLED/main/images/walking-with-iphone-x.jpg"
+    ]
+  },
+  {
+    "id": "Xinyuan-LilyGO/T-CameraPlus-S3",
+    "name": "T-CameraPlus-S3",
+    "kind": "开发板图",
+    "scope": "esp",
+    "stage": "板级示例",
+    "group": "相机视觉",
+    "chips": [
+      "S3"
+    ],
+    "desc": "一块板集成摄像头、屏幕、麦克风与扬声器。",
+    "note": "V1.2 标称 16 MB Flash、8 MB PSRAM。不同硬件修订版的麦克风与引脚有变化，先核对板号，再看 Lvgl_UI 示例。",
+    "stars": 39,
+    "date": "2026-10-19",
+    "lang": "C",
+    "license": "GPL-3.0",
+    "photos": [
+      "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-CameraPlus-S3/arduino-esp32-libs_V2.0.14/image/13.jpg",
+      "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-CameraPlus-S3/arduino-esp32-libs_V2.0.14/image/12.jpg"
+    ]
+  },
+  {
+    "id": "schreibfaul1/ESP32-MiniWebRadio",
+    "name": "MiniWebRadio",
+    "kind": "收音机界面",
+    "scope": "esp",
+    "stage": "需编译",
+    "group": "语音音频",
+    "chips": [
+      "S3",
+      "S31",
+      "P4"
+    ],
+    "desc": "做一台带触屏的网络收音机，支持流媒体播放和遥控。",
+    "note": "V4 文档要求至少 8 MB Flash 和 8 MB PSRAM，另需核对显示屏、音频 DAC 和引脚。第二张为屏幕尺寸说明图。",
+    "stars": 539,
+    "date": "2026-12-24",
+    "lang": "C++",
+    "license": "GPL-3.0",
+    "photos": [
+      "https://raw.githubusercontent.com/schreibfaul1/ESP32-MiniWebRadio/master/docs/radio.bmp",
+      "https://raw.githubusercontent.com/schreibfaul1/ESP32-MiniWebRadio/master/docs/DisplaySizes.jpg"
+    ]
+  },
+  {
+    "id": "HASwitchPlate/openHASP",
+    "name": "openHASP 家居面板",
+    "kind": "界面截图",
+    "scope": "esp",
+    "stage": "按板选包",
+    "group": "智能家居",
+    "chips": [
+      "ESP32"
+    ],
+    "desc": "用开关、调光器和媒体控件搭建墙面触控面板。",
+    "note": "适合已有家庭自动化系统的项目。先匹配屏幕和触控控制器，再配置 MQTT。配图为原项目 README 引用的 0.6 版界面。",
+    "stars": 1041,
+    "date": "2026-12-27",
+    "lang": "C++",
+    "license": "MIT",
+    "photos": [
+      "https://www.openhasp.com/0.6/assets/images/screenshots/demo_switches_covers.png",
+      "https://www.openhasp.com/0.6/assets/images/screenshots/demo_jaffa1.png",
+      "https://www.openhasp.com/0.6/assets/images/screenshots/demo_mediaplayer.png"
+    ]
+  },
+  {
+    "id": "s60sc/ESP32-CAM_MJPEG2SD",
+    "name": "ESP32 摄像记录",
+    "kind": "检测效果",
+    "scope": "esp",
+    "stage": "需编译",
+    "group": "相机视觉",
+    "chips": [
+      "ESP32",
+      "S3"
+    ],
+    "desc": "检测画面运动并录制到 SD 卡，可接入 Home Assistant。",
+    "note": "核对摄像头和卡槽接线。作者建议使用 S3 获得更充足的资源。首图是运动标注，后两张是集成与模型训练界面。",
+    "stars": 1829,
+    "date": "2026-12-16",
+    "lang": "C++",
+    "license": "AGPL-3.0",
+    "photos": [
+      "https://raw.githubusercontent.com/s60sc/ESP32-CAM_MJPEG2SD/master/extras/motion.png",
+      "https://raw.githubusercontent.com/s60sc/ESP32-CAM_MJPEG2SD/master/extras/hasio_device.png",
+      "https://raw.githubusercontent.com/s60sc/ESP32-CAM_MJPEG2SD/master/extras/TinyML.png"
+    ]
+  },
+  {
+    "id": "Xinyuan-LilyGO/TTGO_TWatch_Library",
+    "name": "T-Watch 手表",
+    "kind": "界面截图",
+    "scope": "esp",
+    "stage": "开发库",
+    "group": "屏幕交互",
+    "chips": [
+      "ESP32"
+    ],
+    "desc": "在手表屏幕上实现表盘、联网设置和应用菜单。",
+    "note": "LILYGO 手表开发库。配图是仓库引用的 My-TTGO-Watch 示例，开发前先核对 T-Watch 硬件代次。",
+    "stars": 1083,
+    "date": "2026-01-08",
+    "lang": "C",
+    "license": "MIT",
+    "photos": [
+      "https://raw.githubusercontent.com/sharandac/My-TTGO-Watch/master/images/screen1.png",
+      "https://raw.githubusercontent.com/sharandac/My-TTGO-Watch/master/images/screen2.png",
+      "https://raw.githubusercontent.com/sharandac/My-TTGO-Watch/master/images/screen3.png"
+    ]
+  },
+  {
+    "id": "rzeldent/esp32-smartdisplay",
+    "name": "SmartDisplay",
+    "kind": "设备演示",
+    "scope": "esp",
+    "stage": "开发库",
+    "group": "屏幕交互",
+    "chips": [
+      "ESP32"
+    ],
+    "desc": "用 PlatformIO 和 LVGL 驱动一体式触摸屏。",
+    "note": "先在项目支持列表中核对 Sunton 板号、屏幕尺寸与触控芯片，选匹配的 PlatformIO 配置。",
+    "stars": 714,
+    "date": "2026-11-06",
+    "lang": "C",
+    "license": "GPL-3.0",
+    "photos": [
+      "https://raw.githubusercontent.com/rzeldent/esp32-smartdisplay/main/assets/images/PXL_20231130_225143662.jpg"
+    ]
+  },
+  {
+    "id": "espressif/esp-who",
+    "name": "ESP-WHO 机器视觉",
+    "kind": "开发板图",
+    "scope": "esp",
+    "stage": "开发示例",
+    "group": "相机视觉",
+    "chips": [
+      "S3",
+      "P4"
+    ],
+    "desc": "在设备端尝试人脸检测、识别等视觉示例。",
+    "note": "图片为 ESP32-S3-EYE 开发板。项目还列出 S3-Korvo-2 和 P4 Function EV Board，外设和示例支持范围不同。",
+    "stars": 2197,
+    "date": "2026-11-04",
+    "lang": "C++",
+    "license": "NOASSERTION",
+    "photos": [
+      "https://raw.githubusercontent.com/espressif/esp-who/master/docs/_static/get-started/ESP32-S3-EYE-isometric.png"
+    ]
+  },
+  {
+    "id": "espressif/esp-box",
+    "name": "ESP-BOX 语音终端",
+    "kind": "开发板图",
+    "scope": "esp",
+    "stage": "板级示例",
+    "group": "语音音频",
+    "chips": [
+      "S3"
+    ],
+    "desc": "用乐鑫带屏套件探索语音控制和智能家居交互。",
+    "note": "图片为 S3-BOX-3。早期发布附件包含 BOX 和 Lite 固件，不要直接刷到 BOX-3。按对应硬件文档选入口。",
+    "stars": 1357,
+    "date": "2026-06-01",
+    "lang": "HTML",
+    "license": "Apache-2.0",
+    "photos": [
+      "https://raw.githubusercontent.com/espressif/esp-box/master/docs/_static/esp32_s3_box_3.png"
+    ]
+  },
+  {
+    "id": "witnessmenow/ESP32-Cheap-Yellow-Display",
+    "name": "小黄屏入门",
+    "kind": "设备实拍",
+    "scope": "esp",
+    "stage": "接线与示例",
+    "group": "屏幕交互",
+    "chips": [
+      "ESP32"
+    ],
+    "desc": "从 ESP32 触摸屏的板型辨认、接线和运行实例入手。",
+    "note": "这是 Cheap Yellow Display 的入门资料集合。相似外观的板卡也可能使用不同 USB、触控和屏幕驱动。",
+    "stars": 4726,
+    "date": "2026-09-18",
+    "lang": "Rust",
+    "license": "MIT",
+    "photos": [
+      "https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/assets/1562562/76c3d481-2523-4b6f-881c-2e29f9368cd0"
+    ]
+  },
+  {
+    "id": "exelban/stats",
+    "name": "Stats 系统监视",
+    "kind": "界面截图",
+    "scope": "mac",
+    "stage": "有安装包",
+    "group": "Mac 应用",
+    "chips": [
+      "macOS"
+    ],
+    "desc": "在 Mac 菜单栏查看 CPU、内存、磁盘和网络活动。",
+    "note": "发布页提供 DMG。安装前核对当前系统版本、芯片架构和授权来源。",
+    "stars": 44302,
+    "date": "2026-12-27",
+    "lang": "Swift",
+    "license": "MIT",
+    "photos": [
+      "https://cdn.mac-stats.com/assets/images/popups.png"
+    ]
+  },
+  {
+    "id": "MonitorControl/MonitorControl",
+    "name": "MonitorControl",
+    "kind": "界面截图",
+    "scope": "mac",
+    "stage": "有安装包",
+    "group": "Mac 应用",
+    "chips": [
+      "macOS"
+    ],
+    "desc": "从菜单栏调节外接显示器亮度和音量。",
+    "note": "发布页提供 DMG。安装前核对当前系统版本、芯片架构和授权来源。",
+    "stars": 35110,
+    "date": "2026-12-20",
+    "lang": "Swift",
+    "license": "MIT",
+    "photos": [
+      "https://raw.githubusercontent.com/MonitorControl/MonitorControl/main/.github/screenshot.png",
+      "https://raw.githubusercontent.com/MonitorControl/MonitorControl/main/.github/pref_1.png",
+      "https://raw.githubusercontent.com/MonitorControl/MonitorControl/main/.github/pref_2.png"
+    ]
+  },
+  {
+    "id": "iina/iina",
+    "name": "IINA 播放器",
+    "kind": "界面截图",
+    "scope": "mac",
+    "stage": "有安装包",
+    "group": "Mac 应用",
+    "chips": [
+      "macOS"
+    ],
+    "desc": "原生 macOS 视频播放器。配图为项目的插件商店。",
+    "note": "发布页提供 DMG。安装前核对当前系统版本、芯片架构和授权来源。",
+    "stars": 47741,
+    "date": "2026-12-28",
+    "lang": "Swift",
+    "license": "GPL-3.0",
+    "photos": [
+      "https://iina.io/img/blog/150-release/plugin-store.png"
+    ]
+  }
+]
