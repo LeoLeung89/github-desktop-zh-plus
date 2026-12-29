@@ -1,4 +1,4 @@
-# 源探 0.1.0 · 测试版维护说明
+# 源探 0.1.1 · 测试版维护说明
 
 默认位置为 ~/Applications/源探.app，数据在 ~/Library/Application Support/Yuantan。安装助手不会迁移旧版的账户、收藏、仓库记录或模型。
 
@@ -55,3 +55,15 @@ browse.js 按类别、子类和筛选选项分开管理页码。Mac 应用保留
 「AI 辅助」仅依据作者自述，在原有玩法分类上加 aiAssisted 标签。对文件名未标明架构的 Mac 包，先检查主程序的 Mach-O 架构，再将包名和 GitHub 发布摘要写入 verifiedAsset。缺失摘要或摘要变化都暂停推荐下载。模拟器仅列官方工具，官网示例图不代表 Mac 实测。
 
 添加游戏时核对仓库许可、素材使用条件、安装依赖和有效下载路径。将项目地址、图源和架构规则一并维护，避免打包游戏数据。首次自检覆盖类型切换与交接提示词平台，在线安装包和游戏启动另行核验。
+
+## 源探图标
+
+图标由原创矢量路径绘制。朱砂印的三点水由三个分支节点组成。32 像素及以下使用去掉细边的加粗版本。使用 Mac 开发工具，在仓库根目录重建图标。安装助手与生成应用均使用同一个 Explore.icns。
+
+```sh
+swift branding/render.swift
+iconutil -c icns Explore.iconset -o Explore.icns
+cp Explore.iconset/icon_128x128.png branding/preview.png
+```
+
+分发前执行本地签名校验、从压缩包试装，并单独验证带下载来源标记的文件首次打开行为。本地校验通过不代表 Apple 已公证。

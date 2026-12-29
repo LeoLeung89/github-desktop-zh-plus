@@ -23,3 +23,5 @@ state.json
 *.pem
 *.key
 *.p12
+
+Explore.iconset/

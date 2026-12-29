@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<title>源探 · 朱砂印</title>
+<defs>
+ <linearGradient id="lacquer" x1="0.16" y1="0" x2="0.78" y2="1">
+  <stop stop-color="#fa5436"/><stop offset=".5" stop-color="#dc291e"/><stop offset="1" stop-color="#a81115"/>
+ </linearGradient>
+ <linearGradient id="gold" x1=".11" y1=".1" x2=".75" y2=".95">
+  <stop stop-color="#fff3c3"/><stop offset=".64" stop-color="#ffc187"/><stop offset="1" stop-color="#ffeaba"/>
+ </linearGradient>
+ <path id="tile" d="M512 92H397C280 92 224 101 168 153C110 207 92 270 92 394V630C92 752 105 813 163 868C218 919 281 932 397 932H627C743 932 806 919 861 868C919 813 932 752 932 630V394C932 270 914 207 856 153C798 99 738 92 627 92Z"/>
+ <g id="seal" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  <path stroke-width="57" d="M803 246H472Q430 246 430 288V528Q430 675 351 764"/>
+  <path stroke-width="49" d="M629 251Q629 302 578 365"/>
+  <path stroke-width="55" d="M521 408Q521 371 559 371H732Q770 371 770 408V546Q770 579 736 579H555Q521 579 521 546Z"/>
+  <path stroke-width="45" d="M527 475H762"/>
+  <path stroke-width="56" d="M646 582V743Q646 778 610 778H578"/>
+  <path stroke-width="51" d="M535 679Q519 728 478 750M755 678Q769 723 802 746"/>
+  <path stroke-width="43" d="M304 318V530C304 587 274 622 240 657M182 479C182 547 268 529 285 596"/>
+  <circle cx="304" cy="263" r="47" stroke-width="41"/>
+  <circle cx="182" cy="429" r="44" stroke-width="40"/>
+  <circle cx="207" cy="701" r="48" stroke-width="40"/>
+ </g>
+</defs>
+<use href="#tile" fill="#5c241b" opacity=".14" transform="translate(0 14)"/>
+<use href="#tile" fill="#9e1912" transform="translate(0 6)"/>
+<use href="#tile" fill="url(#lacquer)"/>
+<use href="#tile" fill="none" stroke="#ffcf89" stroke-width="5" opacity=".72" transform="translate(6 6) scale(.98828125)"/>
+<use href="#tile" fill="none" stroke="url(#gold)" stroke-width="15" transform="translate(50 50) scale(.90234375)"/>
+<use href="#seal" stroke="#760d0b" opacity=".34" transform="translate(84 47) scale(.89 .92)"/>
+<use href="#seal" stroke="#fff7df" transform="translate(84 40) scale(.89 .92)"/>
+</svg>

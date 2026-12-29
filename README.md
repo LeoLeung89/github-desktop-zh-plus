@@ -1,10 +1,16 @@
+<img src="branding/preview.png" width="92" alt="源探朱砂印">
+
 # 源探 · Apple 芯片 Mac 测试版
 
 一个窗口挑选开源项目、克隆源码、核对改动、管理版本。基于 GitHub Desktop 的非官方本机增强工具，与 GitHub 无隶属关系。
 
 ## 安装
 
-参阅 [安装说明](INSTALL.md)。macOS 13 及以上，Apple 芯片，预留 5 GB，联网下载约 556 MB。此候选版没有 Developer ID 签名或 Apple 公证。尚未发布正式安装包。
+[查看测试版下载](https://github.com/LeoLeung89/github-desktop-zh-plus/releases) · [安装与首次打开](INSTALL.md)
+
+支持 Apple 芯片 Mac，macOS 13 及以上。请在发行页选择带有 arm64-test 的 ZIP。首次安装联网下载约 556 MB，请预留 5 GB 空间。
+
+测试版免费开源，采用本地签名，未使用 Apple Developer ID 签名或 Apple 公证。首次打开可能被 macOS 拦截，请先阅读安装说明。
 
 ## 能做什么
 
