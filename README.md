@@ -2,7 +2,24 @@
 
 # 探源Hub
 
-**在 Mac 上发现开源项目，把代码拉回本机，改完直接提交、推送。**
+**在 Mac 上发现开源项目，用中文读懂它，再决定要不要动手开发。**
+
+两款都适用于 Apple 芯片 Mac，最低 macOS 13。只想找项目，建议先下载轻量版。
+
+| 选择版本 | 适合你做什么 | 怎么安装 |
+| --- | --- | --- |
+| [下载轻量版 0.1.0](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.0/TanyuanHub-Lite-0.1.0-arm64.zip) | 搜索、热门榜、收藏、本机 AI 分析、复制开发提示词 | 原生 Mac 应用，解压打开，约 3 MB |
+| [下载完整版 0.1.3](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.3/TanyuanHub-0.1.3-arm64-test.zip) | 还需要管理本机仓库、比较改动、提交和同步，或在应用内问 Copilot | 运行安装助手，另下载约 556 MB，装好约 1.21 GB |
+
+两款都使用本地签名，未经 Apple 公证，首次打开可能被 macOS 拦截。请先阅读[轻量版说明](lite/README.md)或[完整版安装说明](INSTALL.md)。
+
+## 轻量版 · 解压就能找项目
+
+从「截图」「小智」这样的关键词开始，也可粘贴仓库地址。热门榜按日、周、月切换。在项目详情中用可用的系统模型或已有 MLX 环境分析 README，或复制问题到 Copilot 网页。开发目标和分析可以一起复制给 Codex 或 WorkBuddy。
+
+![探源Hub 轻量版](screenshots/lite-light.png)
+
+## 完整版 · 从发现项目到提交代码
 
 基于 GitHub Desktop 的非官方中文增强版。顶部切换「探索开源」和「本机仓库与同步」，从看项目到管理版本都在一个窗口里完成。
 
@@ -12,19 +29,19 @@
 
 > 安装助手和生成的应用使用本地签名，未经 Apple 公证。首次打开可能被 macOS 拦截，请先看[首次打开说明](INSTALL.md#如果-mac-提示无法验证开发者)。下载时请选择上方安装助手，GitHub 自动生成的 Source code 是源码。
 
-## 先找项目，再看能不能用
+### 先找项目，再看能不能用
 
 按用途浏览 ESP32、Mac 应用、游戏和模拟器，也可以直接搜仓库或看 GitHub 热门榜。以小智 AI 为例，点进卡片就能核对项目说明和发布文件，判断该下载固件还是克隆源码。
 
 ![在探索开源中按用途和芯片筛选 ESP32 项目](screenshots/catalog.png)
 
-## 把改动看清楚，再同步
+### 把改动看清楚，再同步
 
 在「本机仓库与同步」里查看逐行差异，选中要提交的改动，写一句说明，提交到本机。想让别人看到时，再发布仓库或推送到 GitHub。
 
 ![示例仓库中 README 的新增内容和本机提交按钮](screenshots/repository.png)
 
-## 带着项目资料继续开发
+### 带着项目资料继续开发
 
 用 Copilot 快速问答或深度分析。选择「二次开发」，预览并复制项目地址、开发目标和已有问答，交给 Codex 或 WorkBuddy。你决定何时复制和执行。
 

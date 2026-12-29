@@ -1,0 +1,247 @@
+import SwiftUI
+
+@MainActor final class Library: ObservableObject {
+    @Published var tab = "home"
+    @Published var query = ""
+    @Published var term = ""
+    @Published var period = "daily"
+    @Published var online = [Project]()
+    @Published var busy = false
+    @Published var error = ""
+    @Published var stars: [Project] = {
+        guard let data = UserDefaults.standard.data(forKey:"favorites") else {return []}
+        return (try? JSONDecoder().decode([Project].self,from:data)) ?? []
+    }()
+    private var job: Task<Void,Never>?
+    let names = ["home":"精选项目","esp":"ESP32","mac":"Mac 应用","games":"游戏与模拟器","trending":"GitHub 热门榜","stars":"我的收藏","search":"搜索结果"]
+    var results: [Project] {
+        let all = Hub.catalog
+        switch tab {
+        case "home": return Array(all.prefix(2))+all.filter{$0.scope=="mac"}+all.filter{$0.scope=="games"}+all.filter{$0.scope=="esp"}.dropFirst(2)
+        case "stars": return stars
+        case "trending": return online
+        case "search":
+            let local = all.filter { ([$0.title,$0.id,$0.intro]+($0.chips ?? [])).joined(separator:" ").localizedCaseInsensitiveContains(term) }
+            let known = Set(local.map{$0.id.lowercased()})
+            return local+online.filter{!known.contains($0.id.lowercased())}
+        default: return all.filter{$0.scope==tab}
+        }
+    }
+    func saved(_ p:Project) -> Bool { stars.contains{$0.id.lowercased()==p.id.lowercased()} }
+    func save(_ p:Project) {
+        if saved(p) { stars.removeAll{$0.id.lowercased()==p.id.lowercased()} } else {stars.insert(p,at:0)}
+        UserDefaults.standard.set(try? JSONEncoder().encode(stars),forKey:"favorites")
+    }
+    func show(_ dest:String) {
+        let text = query.trimmingCharacters(in:.whitespacesAndNewlines)
+        if dest=="search" && text.isEmpty {show("home");return}
+        job?.cancel(); tab=dest; busy=false; error=""; online=[]
+        if dest != "search" {query=""}
+        guard dest=="search" || dest=="trending" else {return}
+        term=text; busy=true
+        let range=period
+        job=Task {
+            do {
+                let list = try await (dest=="search" ? Hub.search(text) : Hub.trending(range))
+                guard !Task.isCancelled else {return}
+                online=list
+            } catch {
+                guard !Task.isCancelled else {return}
+                self.error=error.localizedDescription
+            }
+            busy=false
+        }
+    }
+}
+
+struct Browser: View {
+    @Environment(\.colorScheme) var scheme
+    @StateObject var model = Library()
+    @State var selected:Project?
+    @State var sidebar:NavigationSplitViewVisibility = .all
+    var body: some View {
+        NavigationSplitView(columnVisibility:$sidebar) {
+            VStack(alignment:.leading,spacing:16) {
+                HStack(spacing:6) {
+                    if let url=Bundle.main.url(forResource:"Explore",withExtension:"icns"), let symbol=NSImage(contentsOf:url) {
+                        Image(nsImage:symbol).resizable().frame(width:44,height:44)
+                    }
+                    VStack(alignment:.leading) {
+                        Text("探源Hub").font(.title3.bold())
+                        Text("轻量版").font(.caption).foregroundStyle(.secondary)
+                    }
+                }.padding(.horizontal,12)
+                VStack(alignment:.leading,spacing:4) {
+                    Text("发现").font(.caption.bold()).foregroundStyle(.secondary).padding(.horizontal,10)
+                    row("home","square.grid.2x2.fill")
+                    row("trending","chart.line.uptrend.xyaxis")
+                    row("stars","bookmark.fill")
+                    Text("专题").font(.caption.bold()).foregroundStyle(.secondary).padding(.horizontal,10).padding(.top,16)
+                    row("esp","cpu")
+                    row("mac","macbook")
+                    row("games","gamecontroller.fill")
+                }.padding(.horizontal,10)
+                Spacer()
+                HStack {
+                    Link("项目主页",destination:URL(string:"https://github.com/LeoLeung89/github-desktop-zh-plus")!).font(.caption)
+                    Spacer()
+                    if let url=Bundle.main.url(forResource:"leo-feibai",withExtension:"png"),let icon=NSImage(contentsOf:url) {
+                        Watermark(icon:icon)
+                    }
+                }.padding(16)
+            }.padding(.top,14).background(.ultraThinMaterial).navigationSplitViewColumnWidth(min:186,ideal:204,max:250)
+        } detail: {
+            VStack(spacing:0) {
+                HStack {
+                    Image(systemName:"magnifyingglass").foregroundStyle(.secondary)
+                    TextField("搜索中文关键词、项目名或 GitHub 仓库地址",text:$model.query)
+                        .textFieldStyle(.plain).onSubmit{model.show("search")}
+                    if !model.query.isEmpty { Button {model.query="";model.show("home")} label:{Image(systemName:"xmark.circle.fill")}.buttonStyle(.plain) }
+                    Button("搜索"){ model.show("search") }.buttonStyle(.borderedProminent).disabled(model.query.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
+                }.padding(9).padding(.leading,6).background(.regularMaterial,in:RoundedRectangle(cornerRadius:17)).padding(.horizontal,24).padding(.top,14)
+                HStack {
+                    Text(model.names[model.tab] ?? "").font(.system(size:23,weight:.bold))
+                    if model.busy {ProgressView().controlSize(.small)}
+                    Spacer()
+                    if model.tab=="trending" {
+                        Picker("周期",selection:$model.period) {
+                            Text("今日").tag("daily");Text("本周").tag("weekly");Text("本月").tag("monthly")
+                        }.labelsHidden().pickerStyle(.segmented).frame(width:164).onChange(of:model.period){_ in model.show("trending")}
+                    }
+                    if ["trending","search"].contains(model.tab) {Button{model.show(model.tab)} label:{Image(systemName:"arrow.clockwise")}.help("刷新")}
+                }.padding(.horizontal,26).padding(.vertical,14)
+                if !model.error.isEmpty {Text(model.error).foregroundStyle(.orange).padding(.bottom,10)}
+                if model.tab=="search" { Text("GitHub 查询  "+Hub.keywords(model.term)).foregroundStyle(.secondary).textSelection(.enabled).lineLimit(2).padding(.bottom,8) }
+                ScrollView {
+                    let list = model.results
+                    if list.isEmpty && !model.busy {
+                        Text(model.tab=="stars" ? "点击项目上的书签，收藏到这台 Mac。" : "没有找到项目，请换个关键词或稍后重试。").padding(.top,80).foregroundStyle(.secondary)
+                    }
+                    LazyVGrid(columns:[GridItem(.adaptive(minimum:225),spacing:16)],spacing:16) {
+                        ForEach(list.indices,id:\.self) { i in
+                            tile(list[i],rank:model.tab=="trending" ? i+1 : nil).id(list[i].id)
+                        }
+                    }.padding(.horizontal,24).padding(.bottom,24)
+                }.id(model.tab+model.term+model.period)
+            }.background(LinearGradient(colors:[Color.blue.opacity(0.11),Color.indigo.opacity(0.04),Color.clear],startPoint:.topLeading,endPoint:.bottomTrailing)).background(Color(nsColor:.windowBackgroundColor))
+        }.frame(minWidth:780,minHeight:560).navigationTitle("探源Hub 轻量版")
+        .sheet(item:$selected){Detail(item:$0)}
+    }
+    private func row(_ key:String,_ icon:String) -> some View {
+        Button {model.show(key)} label:{
+            Label {Text(model.names[key]!).foregroundColor(scheme == .dark ? .white : .primary)} icon: {Image(systemName:icon).foregroundStyle(Color.accentColor).frame(width:18)}.frame(maxWidth:.infinity,alignment:.leading)
+                .padding(.horizontal,10).padding(.vertical,8).contentShape(Rectangle())
+                .background(model.tab==key ? Color.accentColor.opacity(0.17) : Color.clear,in:RoundedRectangle(cornerRadius:9))
+        }.buttonStyle(.plain)
+    }
+    private func tile(_ item:Project,rank:Int?) -> some View {
+        VStack(alignment:.leading,spacing:8) {
+            if let path=item.photos?.first,let url=URL(string:path),url.scheme=="https" {
+                AsyncImage(url:url) { phase in
+                    if let image=phase.image {image.resizable().scaledToFit()}
+                    else {Image(systemName: item.scope=="games" ? "gamecontroller" : "shippingbox").font(.largeTitle).foregroundStyle(.secondary)}
+                }.frame(maxWidth:.infinity).frame(height:112).background(.black.opacity(0.035),in:RoundedRectangle(cornerRadius:10)).clipShape(RoundedRectangle(cornerRadius:10))
+            }
+            HStack {
+                if let rank {Text("#\(rank)").foregroundColor(.accentColor).bold()}
+                Button(item.title){selected=item}.font(.headline).buttonStyle(.plain).lineLimit(1)
+                Spacer()
+                Button{model.save(item)}label:{Image(systemName:model.saved(item) ? "bookmark.fill":"bookmark")}.buttonStyle(.borderless).help(model.saved(item) ? "取消收藏":"收藏")
+            }
+            Text(item.id).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(item.desc ?? "打开 GitHub 查看详情").lineLimit(2,reservesSpace:true).font(.callout)
+            HStack {
+                if let lang=item.lang {Text(lang).font(.caption).foregroundStyle(.secondary)}
+                if let stars=item.stars {Label(String(stars),systemImage:"star").font(.caption).foregroundStyle(.secondary)}
+                Spacer()
+                Button("查看项目") {selected=item}.controlSize(.small)
+            }
+        }.padding(14).background(.regularMaterial,in:RoundedRectangle(cornerRadius:18))
+        .overlay(RoundedRectangle(cornerRadius:18).stroke(Color.primary.opacity(0.07)))
+    }
+}
+struct Watermark:View {
+    let icon:NSImage
+    @Environment(\.colorScheme) var scheme
+    var body:some View {
+        Color.primary.mask(Image(nsImage:icon).resizable().scaledToFit().colorInvert().luminanceToAlpha()).drawingGroup()
+            .frame(width:58,height:38).opacity(0.43).accessibilityLabel("梁粤Leo")
+    }
+}
+struct Detail:View {
+    let item:Project
+    @Environment(\.dismiss) var dismiss
+    @AppStorage("mlxFolder") var folder=""
+    @State var result=""
+    @State var target=""
+    @State var status=""
+    @State var busy=false
+    @State var problem=""
+    func copy(_ text:String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text,forType:.string)
+        status="已复制"
+    }
+    func choose() {
+        let panel=NSOpenPanel()
+        panel.canChooseDirectories=true;panel.canChooseFiles=false
+        panel.message="仅选择自己信任的模型目录。分析时将运行其中的 mlx/bin/python 并读取 model。"
+        guard panel.runModal() == .OK,let base=panel.url else {return}
+        guard FileManager.default.isExecutableFile(atPath:base.appendingPathComponent("mlx/bin/python").path),
+              FileManager.default.fileExists(atPath:base.appendingPathComponent("model/config.json").path) else {problem="请选择同时包含 mlx/bin/python 和 model 的文件夹。";return}
+        folder=base.path;problem=""
+    }
+    var body:some View {
+        VStack(alignment:.leading,spacing:15) {
+            HStack {
+                Text(item.title).font(.title.bold()).lineLimit(1)
+                Spacer()
+                Button("关闭"){dismiss()}.keyboardShortcut(.cancelAction)
+            }
+            ScrollView {
+                VStack(alignment:.leading,spacing:12){
+                    Text(item.id).foregroundStyle(.secondary)
+                    Text(item.intro).textSelection(.enabled)
+                    HStack {
+                        Link("GitHub 仓库",destination:item.url)
+                        Link("查看发布文件",destination:item.url.appendingPathComponent("releases"))
+                        if let license=item.license { Text(license).foregroundStyle(.secondary) }
+                    }
+                    Divider()
+                    Text("AI 分析").font(.headline)
+                    Text(!folder.isEmpty ? "本机 MLX · 读取公开 README 摘要" : Hub.apple ? "Apple 系统模型 · 读取公开 README 摘要" : "系统模型不可用。可选择本机 MLX 环境，或复制问题后粘贴到 Copilot。").foregroundStyle(.secondary)
+                    HStack {
+                        Button(busy ? "分析中…" : "本机分析"){
+                            busy=true;problem=""
+                            Task {
+                                defer {busy=false}
+                                do {result=try await Hub.analyze(item,folder:folder)} catch {problem=error.localizedDescription}
+                            }
+                        }.disabled(busy || (folder.isEmpty && !Hub.apple))
+                        if folder.isEmpty {Button("选择模型目录"){choose()}.disabled(busy)}
+                        else {Button("取消绑定"){folder="";problem=""}.disabled(busy)}
+                        Button("复制分析问题"){copy(item.prompt("用中文分析项目用途、适用设备、安装条件与风险。",""))}
+                        Link("打开 Copilot",destination:URL(string:"https://github.com/copilot")!)
+                    }
+                    if !problem.isEmpty {Text(problem).foregroundStyle(.orange)}
+                    Text("可在这里编辑本机结果或粘贴外部回答，一起交给开发助手。").font(.caption).foregroundStyle(.secondary)
+                    TextEditor(text:$result).font(.body).frame(height:112).padding(6).background(.background,in:RoundedRectangle(cornerRadius:8))
+                    Text("二次开发").font(.headline)
+                    TextField("例如，帮我下载源码并检查 Mac 上的运行条件",text:$target).textFieldStyle(.roundedBorder)
+                    DisclosureGroup("提示词预览"){Text(item.prompt(target,result)).textSelection(.enabled).padding(8)}
+                }.frame(maxWidth:.infinity,alignment:.leading)
+            }
+            HStack {
+                Text(status).foregroundStyle(.secondary)
+                Spacer()
+                Button("复制给 Codex 或 WorkBuddy"){copy(item.prompt(target,result))}.buttonStyle(.borderedProminent)
+            }
+        }.padding(24).frame(width:630,height:548)
+    }
+}
+
+@main struct LiteApp: App {
+    var body:some Scene {
+        WindowGroup("探源Hub 轻量版"){Browser()}.defaultSize(width:1110,height:745)
+    }
+}
