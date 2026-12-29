@@ -1,4 +1,5 @@
 const glyphs={
+ games:'M7 6h10q3 0 4 6l1 5q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-5q1-6 4-6Z M6 11h4M8 9v4M15 12h.2M18 10h.2',
  home:'M4 6h6l2 2h9v12H3V6z M3 10h18',
  explore:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 8l-2.5 5.5L8 16l2.5-5.5z',
  trend:'M2 17l7-7 5 5 8-10M15 5h7v7',

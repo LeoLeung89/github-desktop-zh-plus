@@ -72,7 +72,7 @@ function rank(name,arch=os.arch()){
 }
 async function release(id,ttl){
  await repo(id);try{let r=await api('repos/'+id+'/releases/latest',ttl)
- return {tag:r.tag_name,date:r.published_at?.slice(0,10),assets:r.assets.filter(x=>x.state==='uploaded'&&x.browser_download_url.toLowerCase().startsWith('https://github.com/'+id.toLowerCase()+'/releases/download/')).map(x=>({name:x.name,url:x.browser_download_url,size:x.size,digest:x.digest,rank:rank(x.name)})).sort((a,b)=>b.rank-a.rank)}
+ return {tag:r.tag_name,date:r.published_at?.slice(0,10),assets:r.assets.filter(x=>x.state==='uploaded'&&x.browser_download_url.toLowerCase().startsWith('https://github.com/'+id.toLowerCase()+'/releases/download/')).map(x=>({name:x.name,url:x.browser_download_url,size:x.size,digest:x.digest,rank:require('./games.cjs').rank(id,x.name,os.arch())??rank(x.name)})).sort((a,b)=>b.rank-a.rank)}
  }catch(e){if(e.message.includes('未找到')||e.message.includes('404'))return {tag:'',assets:[]};throw e}
 }
 async function readme(id){await repo(id);let r=await api('repos/'+id+'/readme');if(!r.content)throw Error('说明文件过大，请打开原网页查看');return Buffer.from(r.content,'base64').toString('utf8')}

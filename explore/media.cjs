@@ -1,9 +1,11 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto')
-const core=require('./core.cjs'),catalog=require('./catalog.json')
+const core=require('./core.cjs'),games=require('./games.cjs').catalog,catalog=require('./catalog.json').concat(games)
 const curated=new Map(catalog.map(x=>[x.id.toLowerCase(),x]))
 const dir=path.join(core.data,'previews-v1')
 const allowed=new Set(['raw.githubusercontent.com','user-images.githubusercontent.com','private-user-images.githubusercontent.com','github.com','github-production-user-asset-6210df.s3.amazonaws.com','www.openhasp.com','iina.io','cdn.mac-stats.com'])
+const gamePhotos=new Set(games.flatMap(g=>g.photos))
 function safe(s){
+ if(gamePhotos.has(s))return true
  try{let u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&allowed.has(u.hostname)&&!u.search&&
  (u.hostname!=='github.com'||/^\/(?:user-attachments\/assets|[\w.-]+\/[\w.-]+\/assets)\//.test(u.pathname))}catch{return false}
 }
@@ -58,7 +60,7 @@ async function download(url){
  let dest=url
  for(let n=0;n<4;n++){
   let u=new URL(dest)
-  if(u.protocol!=='https:'||!allowed.has(u.hostname)||u.username||u.password||u.port)throw Error('图片来源未验证')
+  if(u.protocol!=='https:'||(!allowed.has(u.hostname)&&!gamePhotos.has(dest))||u.username||u.password||u.port)throw Error('图片来源未验证')
   let r=await net.fetch(dest,{credentials:"omit",redirect:"manual",signal:AbortSignal.timeout(12000)})
   if(r.status>=300&&r.status<400&&r.headers.has('location')){dest=new URL(r.headers.get('location'),u).href;continue}
   if(!r.ok||Number(r.headers.get('content-length'))>max)throw Error('无法加载项目图片')

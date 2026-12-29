@@ -198,6 +198,12 @@ async function similar(r){
   const p=panel(body);btn(p,t.name||t.id,()=>{$('#deskPanel').close();openRepo(t)},'name')
   node('p',t.desc||'暂无简介','',p);node('small',why,'hint',p)
  }
+ if(r.scope==='games'){
+  const games=db.catalog.filter(t=>t.scope==='games')
+  for(const t of games.filter(t=>t.group===r.group))add(t,t.group+' · '+t.stage)
+  for(const t of games)add(t,'其他 Mac 游戏 · '+t.group)
+  return
+ }
  buildPool()
  if(isBoard(r))pool.map(t=>[t,[...keys(t)].filter(k=>base.has(k))]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length).forEach(([t,match])=>add(t,'共同点　'+match.join(' / ')))
  if(seen.size<5){

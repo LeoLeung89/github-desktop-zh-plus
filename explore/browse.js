@@ -16,14 +16,20 @@ function setFilters(){
  const discovery=view==='explore',esp=discovery&&topic==='esp',category=discovery&&!esp,newest=view==='trend'&&period==='new'
  $('#hub').hidden=$('#feedTime').hidden=!esp
  $('#topics').hidden=!discovery
- $('#filters').hidden=!discovery&&!newest&&view!=='search'
+ $('#filters').hidden=category&&topic==='games'||!discovery&&!newest&&view!=='search'
  $('#quick').hidden=$('#chip').hidden=!esp
  $('#days').hidden=!newest;$('#sort').hidden=esp||newest
  $('#stars').hidden=$('#lang').hidden=esp
  for(const b of $('#topics').children)b.classList.toggle('on',topic===b.dataset.topic)
  for(const b of $('#quick').children)b.classList.toggle('on',group===b.textContent)
  const bar=$('#browse');bar.replaceChildren();bar.hidden=!(category||['trend','search','need'].includes(view))
- if(category){
+ if(category&&topic==='games'){
+  const titles=db.catalog.filter(r=>r.scope==='games')
+  for(const label of ['全部',...new Set(titles.map(r=>r.group))]){
+   btn(bar,label,()=>{section=label;nav('explore')},label===section?'on':'').dataset.genre=label
+  }
+  node('small','Apple 芯片 · ARM64 或含 ARM64 的通用版','push',bar)
+ }else if(category){
   for(const label of Object.keys(sections[topic]))btn(bar,label,()=>{section=label;nav('explore')},label===section?'on':'')
  }else if(view==='trend'){
   for(const [key,label] of Object.entries(rounds))btn(bar,label,()=>{period=key;resetFilters();nav('trend')},key===period?'on':'').dataset.period=key
@@ -54,6 +60,13 @@ async function showTrend(t,force){
  }catch(e){if(t===turn){$('#subtitle').textContent=error(e);btn(rows,'重新加载',()=>render(true))}}
 }
 async function showCategory(t){
+ if(topic==='games'){
+  last=db.catalog.filter(r=>r.scope==='games'&&(section==='全部'||r.group===section))
+  $('#title').textContent='Mac 游戏 · '+last.length+' 款'
+  $('#subtitle').textContent='点击标题查看玩法和安装包 · 打开详情时检查最新发布'
+  list(last)
+  return
+ }
  const opts=filters(),q=sections[topic][section],key=JSON.stringify([q,opts])
  const curated=topic==='mac'&&section==='全部'&&!opts.lang&&!opts.stars&&opts.sort==='stars'?db.catalog.filter(r=>r.scope==='mac'):[]
  const state=expanded.get(key)||{items:[],pages:0,total:0}

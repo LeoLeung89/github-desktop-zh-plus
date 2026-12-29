@@ -68,7 +68,7 @@ def smoke(a):
     run('/usr/bin/git','-C',demo,'-c','user.name=Test','-c','user.email=test@example.invalid','commit','-q','--allow-empty','-m','test',env=env)
     args=['--cli-open',demo]
    msg=run(a/'Contents/MacOS/GitHub Desktop',*args,timeout=60,env=env)
-   if mode=='repo':must('EXPLORE_OK' in msg and 'ASSISTANTS_OK' in msg and 'SEARCH_UI_OK' in msg,'增强页面切换失败')
+   if mode=='repo':must('EXPLORE_OK' in msg and 'ASSISTANTS_OK' in msg and 'SEARCH_UI_OK' in msg and 'GAMES_OK' in msg,'增强页面切换失败')
   must(mark in msg,'启动自检未通过 '+mode)
 def build(archive,lang,source,icon,v,tmp):
  dictionary(lang,v)
@@ -98,7 +98,7 @@ def build(archive,lang,source,icon,v,tmp):
  counts=run(NODE,'--expose-internals',dst/'apply.cjs',r/'app')
  for f in dst.iterdir():
   if f.suffix in ('.js','.cjs'):run(NODE,'--check',f)
- for f in ['start.cjs','core.cjs','preload.cjs','ui.js','index.html','ui.css','ai.py','update.py','apply.cjs','dict-LICENSE','maintenance.cjs','system-ui.js','selftest.cjs','tabs.js','tabs.css','gallery.js','icons.js','catalog.json','media.cjs','research.cjs','finder.cjs','browse.js','assistants.cjs','copilot-session.cjs','assistant-ui.js','hub.js','match.js','discover.cjs']:
+ for f in ['start.cjs','core.cjs','preload.cjs','ui.js','index.html','ui.css','ai.py','update.py','apply.cjs','dict-LICENSE','maintenance.cjs','system-ui.js','selftest.cjs','tabs.js','tabs.css','gallery.js','icons.js','catalog.json','games.json','games.cjs','media.cjs','research.cjs','finder.cjs','browse.js','assistants.cjs','copilot-session.cjs','assistant-ui.js','hub.js','match.js','discover.cjs']:
   must((dst/f).read_bytes()==(source/f).read_bytes(),'增强功能复制校验失败')
  run('/usr/bin/codesign','--force','--sign','-',a)
  verify(a);smoke(a);return a,counts

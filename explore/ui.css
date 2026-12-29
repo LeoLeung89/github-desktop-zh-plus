@@ -92,3 +92,13 @@ header form,header input{min-width:0}
 #needInput{margin:15px 0}
 @media(max-width:890px){header{flex-wrap:wrap}header form{flex-basis:100%}#tools{margin-left:0}}
 .buildInfo{margin:0 0 9px;font-size:12px;overflow-wrap:anywhere}
+#topics{grid-template-columns:repeat(6,minmax(0,1fr))}
+#topics button[data-topic=games] .glyph{background:#fce4ef;color:#993657}
+#topics button[data-topic=ai] .glyph{background:#e8e2ff;color:#754ab7}
+#topics button[data-topic=house] .glyph{background:#ffead6;color:#ae5411}
+#topics button[data-topic=camera] .glyph{background:#dbece9;color:#116d66}
+@media(max-width:1180px){#topics{gap:7px}#topics button{font-size:14px;gap:6px;padding:8px}#topics .glyph{width:30px;height:30px;padding:5px}}
+@media(max-width:955px){#topics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gameCard .cover{background:var(--pale)}
+.gameCard .meta b{letter-spacing:.2px}
+#detail .panel .actions select{max-width:100%}

@@ -1,0 +1,171 @@
+[
+  {
+    "id": "SuperTux/supertux",
+    "name": "SuperTux",
+    "desc": "在雪地和冰洞之间跳跃，收集金币，避开机关和敌人。",
+    "note": "横版闯关，适合想先熟悉操作、再挑战隐藏路线的玩家。",
+    "group": "动作冒险",
+    "scope": "games",
+    "stage": "ARM64",
+    "chips": [
+      "动作冒险"
+    ],
+    "kind": "游戏画面",
+    "photos": [
+      "https://www.supertux.org/images/0_7_0/07-2.png"
+    ],
+    "stars": 3258,
+    "lang": "C++",
+    "date": "2026-12-25",
+    "license": "GPL-3.0",
+    "tag": "v0.7.0.1"
+  },
+  {
+    "id": "widelands/widelands",
+    "name": "Widelands",
+    "desc": "从伐木和修路开始，建造聚落，安排生产和运输。",
+    "note": "官方为 macOS 12 的 ARM64 设备提供独立安装包。",
+    "group": "策略经营",
+    "scope": "games",
+    "stage": "ARM64",
+    "chips": [
+      "策略经营"
+    ],
+    "kind": "游戏画面",
+    "photos": [
+      "https://www.widelands.org/static/img/welcome.jpg"
+    ],
+    "stars": 3161,
+    "lang": "C++",
+    "date": "2026-12-28",
+    "license": "GPL-2.0",
+    "tag": "v1.3.1"
+  },
+  {
+    "id": "luanti-org/luanti",
+    "name": "Luanti",
+    "desc": "在方块世界里建造和探索，也能加入多人服务器。",
+    "note": "这是沙盒游戏平台。首次启动请从「内容」中安装一款游戏，或加入服务器。",
+    "group": "沙盒模拟",
+    "scope": "games",
+    "stage": "ARM64",
+    "chips": [
+      "沙盒模拟"
+    ],
+    "kind": "官网示例",
+    "photos": [
+      "https://www.luanti.org/media/gallery/3.jpg",
+      "https://www.luanti.org/media/gallery/1.jpg"
+    ],
+    "stars": 14028,
+    "lang": "C++",
+    "date": "2026-12-27",
+    "license": "NOASSERTION",
+    "tag": "5.18.1"
+  },
+  {
+    "id": "ppy/osu",
+    "name": "osu!",
+    "desc": "跟着节拍拍击、滑动，挑战不同难度的谱面。",
+    "note": "请选择 Apple Silicon 客户端。游戏画面为官方百科示例，界面可能随版本变化。",
+    "group": "音乐节奏",
+    "scope": "games",
+    "stage": "ARM64",
+    "chips": [
+      "音乐节奏"
+    ],
+    "kind": "百科示例",
+    "photos": [
+      "https://raw.githubusercontent.com/ppy/osu-wiki/master/wiki/Client/Interface/img/song-selection.jpg"
+    ],
+    "stars": 19763,
+    "lang": "C#",
+    "date": "2026-12-27",
+    "license": "MIT",
+    "tag": "2026.1223.1-lazer"
+  },
+  {
+    "id": "Warzone2100/warzone2100",
+    "name": "Warzone 2100",
+    "desc": "建设基地、研究科技，指挥自己设计的战车进行即时战斗。",
+    "note": "常规包带有过场动画，novideos 是省空间版。配图取自官方快速入门文档。",
+    "group": "策略经营",
+    "scope": "games",
+    "stage": "通用版",
+    "chips": [
+      "策略经营"
+    ],
+    "kind": "指南示例",
+    "photos": [
+      "https://raw.githubusercontent.com/Warzone2100/warzone2100/master/doc/images/interface.jpg"
+    ],
+    "stars": 4110,
+    "lang": "C++",
+    "date": "2026-12-29",
+    "license": "GPL-3.0",
+    "tag": "4.7.0"
+  },
+  {
+    "id": "The-Powder-Toy/The-Powder-Toy",
+    "name": "The Powder Toy",
+    "desc": "放置不同材料，观察热量、气压和重力如何影响粒子。",
+    "note": "独立版可离线使用，在线保存等功能需要账号。",
+    "group": "沙盒模拟",
+    "scope": "games",
+    "stage": "ARM64",
+    "chips": [
+      "沙盒模拟"
+    ],
+    "kind": "官网示例",
+    "photos": [
+      "https://powdertoy.co.uk/Themes/Next/Design/Images/Screen2.png"
+    ],
+    "stars": 5474,
+    "lang": "C++",
+    "date": "2026-12-23",
+    "license": "GPL-3.0",
+    "tag": "v100.1.400"
+  },
+  {
+    "id": "taisei-project/taisei",
+    "name": "Taisei Project",
+    "desc": "操控角色穿过密集弹幕，在纵向卷轴关卡里挑战首领。",
+    "note": "使用官方通用磁盘映像，发布页里的调试符号不属于游戏安装包。",
+    "group": "动作冒险",
+    "scope": "games",
+    "stage": "通用版",
+    "chips": [
+      "动作冒险"
+    ],
+    "kind": "游戏画面",
+    "photos": [
+      "https://taisei-project.org/static/screenshots/009_1.4/taisei_20230908_01-34-30-656.png"
+    ],
+    "stars": 1697,
+    "lang": "C",
+    "date": "2026-12-28",
+    "license": "NOASSERTION",
+    "tag": "v1.4.6"
+  },
+  {
+    "id": "CleverRaven/Cataclysm-DDA",
+    "name": "Cataclysm: DDA",
+    "desc": "在末日世界里搜集物资，制造装备，按回合进行探索。",
+    "note": "此处只提供带图形界面的版本，跳过纯终端版。",
+    "group": "生存探索",
+    "scope": "games",
+    "stage": "通用版",
+    "chips": [
+      "生存探索"
+    ],
+    "kind": "图块示例",
+    "photos": [
+      "https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/master/data/screenshots/ultica-showcase-sep-2021.png"
+    ],
+    "stars": 13715,
+    "lang": "C++",
+    "date": "2026-12-29",
+    "license": "NOASSERTION",
+    "tag": "0.I-1"
+  }
+]

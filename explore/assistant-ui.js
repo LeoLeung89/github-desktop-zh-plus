@@ -3,7 +3,7 @@ const discussions=new Map()
 let recentChat,pendingAsk
 function chatFor(items){
  const ids=items.map(r=>r.id)
- const target=view==='explore'&&topic==='esp'&&items.some(isBoard)?[board,$('#chip').value].filter(Boolean):[]
+ const target=items.some(r=>r.scope==='games')?['Apple Silicon Mac ARM64']:view==='explore'&&topic==='esp'&&items.some(isBoard)?[board,$('#chip').value].filter(Boolean):[]
  const key=JSON.stringify(ids.map(s=>s.toLowerCase()).sort())
  if(!discussions.has(key))discussions.set(key,{ids,target,mode:'quick',goal:''})
  const x=discussions.get(key)

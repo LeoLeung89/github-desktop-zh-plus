@@ -15,7 +15,8 @@ async function sources(id,deep,query,op,count){
  const [read,release,details]=await Promise.allSettled([c.readme(id),c.release(id),extra])
  if(op.cancelled)throw Error('已停止')
  const research=deep?(details.value?.body||{files:[],issues:[],notes:['扩展资料暂不可用']}):null
- const rel=release.value,assets=rel?.assets.map(f=>f.name)||[],included=[]
+ const rel=release.value,game=require('./games.cjs').catalog.some(r=>r.id.toLowerCase()===id.toLowerCase())
+ const assets=rel?.assets.filter(f=>!game||f.rank>0).map(f=>f.name)||[],included=[]
  let length=0
  for(const a of assets){
   if(included.length>=250||length+a.length+3>14000)break
@@ -23,7 +24,7 @@ async function sources(id,deep,query,op,count){
  }
  const raw=(read.value||'').replace(/<[^>]*>|!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\s+/g,' ')
  const doc=deep?excerpt(raw,count===1?24000:10000,query):raw.slice(0,3500)
- return {attachments:details.value?.attachments||[],data:{research,id:repo.id,description:repo.desc.slice(0,500),stars:repo.stars,license:repo.license,updated:repo.date,readmePartial:doc.length<raw.length,readme:doc||'未读取',releaseURL:rel?.tag?'https://github.com/'+repo.id+'/releases/tag/'+encodeURIComponent(rel.tag):'',release:rel?.tag||'暂无或未读取',assetCount:assets.length,includedCount:included.length,assets:included.join(' | ')}}
+ return {attachments:details.value?.attachments||[],data:{research,platform:game?'仅列出适用 Apple 芯片 Mac 的官方安装包':undefined,id:repo.id,description:repo.desc.slice(0,500),stars:repo.stars,license:repo.license,updated:repo.date,readmePartial:doc.length<raw.length,readme:doc||'未读取',releaseURL:rel?.tag?'https://github.com/'+repo.id+'/releases/tag/'+encodeURIComponent(rel.tag):'',release:rel?.tag||'暂无或未读取',assetCount:assets.length,includedCount:included.length,assets:included.join(' | ')}}
 }
 const histories=new Map()
 let active=null
