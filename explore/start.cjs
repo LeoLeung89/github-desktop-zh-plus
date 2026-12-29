@@ -1,6 +1,7 @@
 const {app,BrowserWindow,Menu,ipcMain,shell,dialog,Notification}=require('electron')
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process'),c=require('./core.cjs')
 const feed=require('./discover.cjs'),agent=require('./codex.cjs'),match=require('./match.js')
+const ai=require('./assistants.cjs')
 const smoke=process.env.LEO_ZH_CHECK
 if(smoke)require('./selftest.cjs')
 app.setName('GitHub Desktop')
@@ -86,6 +87,24 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  switch(op){
  case 'refresh':if(!smoke)await feed.refresh(send);return
  case 'firmware':return download(id,x.name,true)
+ case 'chooseAssistant':
+ if(!ai.names.includes(x.provider))throw Error('请选择助手')
+ db.provider=x.provider;save();return
+ case 'history':return ai.history(x)
+ case 'askProject':return ai.ask(x)
+ case 'stopQuestion':ai.stop();return
+ case 'copyForAI':{
+ if(!ai.names.slice(1).includes(x.provider))throw Error('请选择助手')
+ const {ids,target}=ai.selection(x)
+ const text=ai.task(ids,target,String(x.question||'').trim().slice(0,1500)||'请评估用途、兼容性和上手方法。')
+ if(smoke)return text
+ require('electron').clipboard.writeText(text)
+ if(x.provider==='WorkBuddy'){
+ const err=await shell.openPath('/Applications/WorkBuddy.app')
+ if(err)throw Error('已复制问题，未能打开 WorkBuddy，请手动打开。')
+ }else await shell.openExternal('https://github.com/copilot')
+ return
+ }
  case 'handoff':{
  if(!Array.isArray(x.ids)||!x.ids.length||x.ids.length>3)throw Error('项目数量错误')
  const ids=x.ids.map(c.valid)
@@ -154,7 +173,7 @@ app.whenReady().then(()=>{
   const refresh=()=>feed.refresh(send)
   setTimeout(refresh,2200)
   setInterval(refresh,6*3600000)
-  app.on('before-quit',()=>agent.stop())
+  app.on('before-quit',()=>{agent.stop();ai.stop()})
  }
  if(!smoke&&db.notify&&db.stars.length)setTimeout(check,4000)
  setInterval(()=>{if(db.notify&&db.stars.length)check()},6*3600000)

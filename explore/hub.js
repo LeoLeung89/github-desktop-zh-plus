@@ -30,7 +30,7 @@ function setupHub(){
  select.onchange=()=>{board=select.value;page=1;render()}
  btn(area,'刷新推荐',()=>call('refresh')).id='reload'
  btn($('#tools'),'对比 0 / 3',compare).id='compare'
- btn($('#tools'),'Codex',()=>jobPanel()).id='report'
+ btn($('#tools'),'最近结果',()=>recentAnswer()).id='report'
  $('#panelClose').onclick=()=>$('#deskPanel').close()
 }
 function changeFeed(){
@@ -119,8 +119,7 @@ function updateChosen(){
 function projectButtons(p,r){
  const b=btn(p,chosen.has(r.id)?'✓ 已选':'+ 对比',()=>toggleCompare(b,r))
  b.dataset.compare=r.id;b.classList.toggle('on',chosen.has(r.id))
- const ai=btn(p,'交给 Codex',()=>handoff([r]),'primary')
- ai.title='使用当前账号额度，向 Codex 发送公开项目地址和所选板型，立即开始只读分析'
+ aiButton(p,[r])
 }
 function panelBody(title){
  const d=$('#deskPanel');$('#panelTitle').textContent=title
@@ -138,7 +137,7 @@ function compare(){
  if(!chosen.size){node('p','在卡片上点击「+ 对比」，最多选择三个项目。','',body);return}
  const selected=[...chosen.values()]
  const line=node('div',null,'actions',body)
- btn(line,'交给 Codex 一起评估',()=>handoff(selected),'primary')
+ aiButton(line,selected)
  btn(line,'清空',()=>{chosen.clear();updateChosen();compare()})
  const table=node('table',null,'',body),tags=['项目','板型线索','用途','许可','最近更新','最新发布','物料线索','上手难度','可行性参考']
  const tr=tags.map(k=>{const row=node('tr',null,'',table);node('th',k,'',row);return row})

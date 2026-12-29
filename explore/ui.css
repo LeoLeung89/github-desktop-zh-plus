@@ -52,3 +52,19 @@ th{width:110px;color:var(--green)}td button{display:block;padding:4px;margin-top
 details{margin-top:13px}summary{cursor:pointer;color:var(--green);font-weight:600}
 .panel select{max-width:100%}#panelBody{overflow-wrap:anywhere}#panelBody p{margin-top:10px}
 @media(max-width:1110px){#quick{gap:3px}#quick button{padding:6px;font-size:13px}#hub{gap:5px}#hub button{padding:6px 9px}#board{max-width:170px}header{gap:12px}kbd{display:none}}
+
+#assistant{color:var(--green);border-color:var(--green);font-weight:600;font-size:13px;max-width:148px}
+header form,header input{min-width:0}
+@media(max-width:1030px){header #crumb,header kbd{display:none}#tools{gap:5px}header{padding-inline:12px}}
+@media(max-width:745px){header{flex-wrap:wrap}header form{flex-basis:100%}#tools{margin-left:0}}
+.chatBox{max-width:790px;margin:auto;line-height:1.68}
+.chatLog .panel{padding:15px 20px}
+.chatAnswer,.userQuery{white-space:pre-wrap;overflow-wrap:anywhere}
+.chatAnswer{margin:7px 0 12px}
+.userQuery{margin:14px 0 10px auto;width:fit-content;max-width:90%;background:var(--mint);color:var(--green);padding:10px 15px;border-radius:14px 14px 2px 14px}
+.compose{position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 18px}
+.compose textarea{display:block;width:100%;font:inherit;color:var(--ink);background:var(--paper);padding:11px 14px;border:1px solid var(--rule);border-radius:12px;resize:vertical;min-height:70px;max-height:25vh}
+.compose textarea:focus{outline:2px solid var(--green)}
+.compose .actions{margin:10px 0 5px}
+.compose button[hidden]{display:none}
+.chatNotice:not(:empty){color:var(--green);padding:5px 0 10px}

@@ -35,6 +35,12 @@ exports.run=async(host,get)=>{
  await inner.executeJavaScript('document.querySelector(".cardtools .primary").click()')
  await wait(inner,x=>x.includes('隔离测试')&&x.includes('78/xiaozhi-esp32'))
  await inner.executeJavaScript('document.querySelector("#panelClose").click()')
+ for(const name of ['GitHub Copilot','WorkBuddy']){
+  await inner.executeJavaScript('document.querySelector("#assistant").value='+JSON.stringify(name)+';document.querySelector("#assistant").dispatchEvent(new Event("change"));document.querySelector(".cardtools .primary").click()')
+  await wait(inner,x=>x.includes(name+' · 项目问答')&&x.includes('发送问题')&&x.includes('78/xiaozhi-esp32'))
+  await inner.executeJavaScript('document.querySelector("#panelClose").click()')
+ }
+ console.log('ASSISTANTS_OK')
  await inner.executeJavaScript('document.querySelector("[data-topic=mac]").click()')
  await wait(inner,x=>x.includes('Stats 系统监视'))
  await inner.executeJavaScript('document.querySelector("#work").click()')
