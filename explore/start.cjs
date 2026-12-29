@@ -94,6 +94,7 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  if(!win||e.sender!==win.webContents||e.senderFrame!==win.webContents.mainFrame)throw Error('窗口不匹配')
  const id=x.id?c.valid(x.id):null
  switch(op){
+ case 'guide':return fs.promises.readFile(path.join(__dirname,'GUIDE.md'),'utf8')
  case 'trending':return require('./finder.cjs').trending(x.period,!!x.force)
  case 'trendSite':return shell.openExternal(require('./finder.cjs').source(x.period))
  case 'find':return ai.find(x.need,message=>send('finding',message))

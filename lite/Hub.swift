@@ -31,6 +31,11 @@ enum HubError: LocalizedError {
     var errorDescription: String? { if case .message(let s) = self {return s}; return nil }
 }
 enum Hub {
+    static let guide: [String] = {
+        guard let file=Bundle.main.url(forResource:"GUIDE",withExtension:"md"),
+              let text=try? String(contentsOf:file,encoding:.utf8) else { return [] }
+        return text.components(separatedBy:"\n## ").dropFirst().map{$0.trimmingCharacters(in:.whitespacesAndNewlines)}
+    }()
     static let catalog: [Project] = ["catalog","games"].flatMap { file -> [Project] in
         guard let url = Bundle.main.url(forResource:file,withExtension:"json"),
               let data = try? Data(contentsOf:url) else { return [] }

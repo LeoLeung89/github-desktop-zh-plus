@@ -54,7 +54,42 @@ import SwiftUI
     }
 }
 
+struct GuideSheet: View {
+    @Environment(\.dismiss) private var close
+    @State private var query = ""
+    private let topics = Hub.guide
+    var body: some View {
+        VStack(alignment:.leading, spacing:14) {
+            HStack {
+                Text("使用方法与注意事项").font(.title2.bold())
+                Spacer()
+                Button("完成") { close() }.keyboardShortcut(.cancelAction)
+            }
+            TextField("搜索说明，例如「模型」或「收藏」", text:$query).textFieldStyle(.roundedBorder)
+            let matched = topics.filter{query.isEmpty || $0.localizedCaseInsensitiveContains(query)}
+            ScrollView {
+                VStack(alignment:.leading,spacing:14) {
+                    if topics.isEmpty {Text("缺少离线说明文件，请从项目主页重新下载安装包。")}
+                    else if matched.isEmpty {Text("没有找到相关说明，请更换关键词。")}
+                    ForEach(matched,id:\.self) { topic in
+                        let lines = topic.components(separatedBy:"\n\n")
+                        VStack(alignment:.leading,spacing:9) {
+                            Label(lines[0],systemImage:lines[0]=="注意事项" ? "exclamationmark.circle" : "book.closed").font(.headline)
+                            ForEach(lines.dropFirst(),id:\.self) { paragraph in
+                                Text(paragraph).lineSpacing(4).textSelection(.enabled).fixedSize(horizontal:false,vertical:true)
+                            }
+                        }.padding(14).frame(maxWidth:.infinity,alignment:.leading)
+                        .background(Color.accentColor.opacity(0.06),in:RoundedRectangle(cornerRadius:14))
+                    }
+                }.frame(maxWidth:.infinity,alignment:.leading)
+            }.id(query)
+        }.padding(22).frame(width:650,height:526)
+    }
+}
+
+
 struct Browser: View {
+    @State private var guideOpen=false
     @Environment(\.colorScheme) var scheme
     @StateObject var model = Library()
     @State var selected:Project?
@@ -82,6 +117,9 @@ struct Browser: View {
                     row("games","gamecontroller.fill")
                 }.padding(.horizontal,10)
                 Spacer()
+                Button { guideOpen=true } label: {
+                    Label("使用说明与注意事项",systemImage:"questionmark.circle")
+                }.buttonStyle(.plain).padding(.horizontal,16).keyboardShortcut("?",modifiers:.command)
                 HStack {
                     Link("项目主页",destination:URL(string:"https://github.com/LeoLeung89/github-desktop-zh-plus")!).font(.caption)
                     Spacer()
@@ -125,6 +163,7 @@ struct Browser: View {
                 }.id(model.tab+model.term+model.period)
             }.background(LinearGradient(colors:[Color.blue.opacity(0.11),Color.indigo.opacity(0.04),Color.clear],startPoint:.topLeading,endPoint:.bottomTrailing)).background(Color(nsColor:.windowBackgroundColor))
         }.frame(minWidth:780,minHeight:560).navigationTitle("探源Hub 轻量版")
+        .sheet(isPresented:$guideOpen){GuideSheet()}
         .sheet(item:$selected){Detail(item:$0)}
     }
     private func row(_ key:String,_ icon:String) -> some View {

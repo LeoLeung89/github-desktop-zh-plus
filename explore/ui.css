@@ -237,3 +237,7 @@ body:has([data-nav=stars].on) #rows>div.panel:only-child::before{content:"";disp
 @media(max-width:920px){#tools{margin-left:0}}
 @media(max-height:690px){aside button{min-height:30px}aside h2{margin-top:10px}}
 @media(prefers-reduced-transparency:reduce){header,#bar,#deskPanel>.line{background:var(--bg);backdrop-filter:none}}
+.guide-search{width:100%;max-width:440px;padding:9px 12px;border-radius:12px;border:1px solid #8898aa66;color:inherit;background:transparent;font:inherit}
+.guide-topic{padding:12px 0;border-bottom:1px solid #8091a42b;max-width:820px}
+.guide-topic p{line-height:1.75;user-select:text}
+.guide-topic[hidden]{display:none}

@@ -8,7 +8,7 @@ mkdir -p "$app/Contents/"{MacOS,Resources}
 res="$app/Contents/Resources"
 cp installer/{install.sh,patch.cjs} Explore.icns LICENSE "$res/"
 mkdir "$res/explore"
-cp explore/*.{js,cjs,css,html,json,py} explore/{leo-feibai.png,NOTICE.txt,dict-LICENSE,LICENSE,desktop-MIT.txt} "$res/explore/"
+cp explore/*.{js,cjs,css,html,json,py} explore/{leo-feibai.png,GUIDE.md,NOTICE.txt,dict-LICENSE,LICENSE,desktop-MIT.txt} "$res/explore/"
 swiftc -O -target arm64-apple-macosx13.0 installer/main.swift -o "$app/Contents/MacOS/Installer"
 cat >"$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -18,8 +18,8 @@ cat >"$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>io.github.leoleung89.yuantan.installer</string>
 <key>CFBundleIconFile</key><string>Explore.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>4</string>
-<key>CFBundleShortVersionString</key><string>0.1.3</string>
+<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>0.1.4</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 </dict></plist>
 PLIST

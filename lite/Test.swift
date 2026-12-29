@@ -1,6 +1,8 @@
 import SwiftUI
 @main struct Check {
  @MainActor static func main() async throws {
+    precondition(Hub.guide.count>=7 && Hub.guide.contains{$0.contains("注意事项")} && Hub.guide.contains{$0.contains("小智")})
+    print("GUIDE_OK")
     let all=Hub.catalog
     print("catalog",all.count)
     precondition(all.count>=28 && all.allSatisfy{Hub.valid($0.id)})

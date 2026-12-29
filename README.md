@@ -8,10 +8,17 @@
 
 | 选择版本 | 适合你做什么 | 怎么安装 |
 | --- | --- | --- |
-| [下载轻量版 0.1.0](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.0/TanyuanHub-Lite-0.1.0-arm64.zip) | 搜索、热门榜、收藏、本机 AI 分析、复制开发提示词 | 原生 Mac 应用，解压打开，约 3 MB |
-| [下载完整版 0.1.3](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.3/TanyuanHub-0.1.3-arm64-test.zip) | 还需要管理本机仓库、比较改动、提交和同步，或在应用内问 Copilot | 运行安装助手，另下载约 556 MB，装好约 1.21 GB |
+| [下载轻量版 0.1.1](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.1/TanyuanHub-Lite-0.1.1-arm64.zip) | 搜索、热门榜、收藏、本机 AI 分析、复制开发提示词 | 原生 Mac 应用，解压打开，约 3 MB |
+| [下载完整版 0.1.4](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.4/TanyuanHub-0.1.4-arm64-test.zip) | 还需要管理本机仓库、比较改动、提交和同步，或在应用内问 Copilot | 运行安装助手，另下载约 556 MB，装好约 1.21 GB |
 
 两款都使用本地签名，未经 Apple 公证，首次打开可能被 macOS 拦截。请先阅读[轻量版说明](lite/README.md)或[完整版安装说明](INSTALL.md)。
+
+## 使用方法与注意事项
+
+- [轻量版指南](lite/GUIDE.md)　应用左下角点「使用说明与注意事项」，可搜索「收藏」「模型」或「交接」。
+- [完整版指南](explore/GUIDE.md)　点「探索开源」→「使用说明」，可搜索「推送」「固件」或「登录」。
+
+两版都随应用附带离线指南。下载安装前请先核对芯片、系统版本与签名提示。
 
 ## 轻量版 · 解压就能找项目
 
@@ -23,7 +30,7 @@
 
 基于 GitHub Desktop 的非官方中文增强版。顶部切换「探索开源」和「本机仓库与同步」，从看项目到管理版本都在一个窗口里完成。
 
-**[下载 Mac 安装助手 · 0.1.3 测试版](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.3/TanyuanHub-0.1.3-arm64-test.zip)**　·　[安装说明](INSTALL.md)　·　[发行记录与校验文件](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/tag/v0.1.3)
+**[下载 Mac 安装助手 · 0.1.4 测试版](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.4/TanyuanHub-0.1.4-arm64-test.zip)**　·　[安装说明](INSTALL.md)　·　[发行记录与校验文件](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/tag/v0.1.4)
 
 适用 Apple 芯片 Mac（macOS 13 及以上）。解压 ZIP，打开「探源Hub安装助手」，选择「安装到我的应用程序」。首次安装需从 GitHub 下载约 556 MB，请预留 5 GB 空间。
 

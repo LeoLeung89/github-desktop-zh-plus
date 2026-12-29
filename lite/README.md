@@ -1,12 +1,14 @@
 # 探源Hub 轻量版
 
-[下载 0.1.0 测试版 · Apple 芯片 Mac](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.0/TanyuanHub-Lite-0.1.0-arm64.zip) · [校验文件和版本记录](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/tag/lite-v0.1.0)
+[下载 0.1.1 测试版 · Apple 芯片 Mac](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.1/TanyuanHub-Lite-0.1.1-arm64.zip) · [校验文件和版本记录](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/tag/lite-v0.1.1)
 
 解压后将「探源Hub 轻量版」拖到「应用程序」或外置盘，再打开。支持 macOS 13 及以上的 Apple 芯片 Mac。无需下载 GitHub Desktop、Git、Node 或模型。轻量版和完整版可并存，收藏分别保存在本机。轻量版不接管 GitHub 登录回调，不读取本地仓库。
 
 本地签名，未经过 Apple 公证。请核对来源和发行页的 SHA-256 校验值。若首次打开提示无法验证开发者，请先阅读[首次打开说明](../INSTALL.md#如果-mac-提示无法验证开发者)。若提示已损坏、恶意软件或受到设备管理限制，请停止安装。
 
 ![精选项目](../screenshots/lite-light.png)
+
+[使用方法与注意事项](GUIDE.md) 也可以在应用左下角离线查看和搜索。
 
 ## 用小智 AI 试一遍
 

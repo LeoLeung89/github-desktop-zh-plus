@@ -1,5 +1,5 @@
 'use strict'
-const $=s=>document.querySelector(s),call=window.desk.call,rows=$('#rows'),dlg=$('dialog'),detail=$('#detail'),names={system:'探源Hub 更新',explore:'探索开源',trend:'热门榜',search:'全站搜索',need:'AI 找项目',stars:'我的收藏',clones:'已克隆项目',downloads:'下载管理',updates:'更新提醒',help:'使用说明与设置'}
+const $=s=>document.querySelector(s),call=window.desk.call,rows=$('#rows'),dlg=$('dialog'),detail=$('#detail'),names={system:'探源Hub 更新',explore:'探索开源',trend:'热门榜',search:'全站搜索',need:'AI 找项目',stars:'我的收藏',clones:'已克隆项目',downloads:'下载管理',updates:'更新提醒',help:'使用方法与注意事项'}
 let detailTurn,db,view='explore',page=1,turn=0,last=[],timer,request=0,modelCache=new Map()
 function node(t,text,cl,parent){let el=document.createElement(t);if(text!=null)el.textContent=text;if(cl)el.className=cl;if(parent)parent.append(el);return el}
 function toast(msg){const el=$('#toast');(dlg.open?dlg:document.body).append(el);el.hidden=false;el.textContent=msg;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,4800)}
@@ -83,7 +83,27 @@ async function render(force=false){
  }
  if(view==='system')return systemPanel()
  if(view==='help'){
- const a=panel();for(let [h,p] of [['找项目','顶部「搜索」按关键词或仓库地址查全站。「AI 找项目」用 Copilot 拆解需求并对 GitHub 返回的真实项目排序。建议写清设备、用途、限制和是否需要成品。AI 推荐依据仓库简介及部分项目的说明和发布附件，需要进一步核实兼容性和许可。'],['Mac 游戏','在左侧选择「Mac 游戏」，可按玩法、模拟器或 AI 辅助筛选。点「收录标准」了解入选条件。点标题核对 Apple 芯片版本和系统要求。仅匹配已知的 ARM64 或 Mac 通用安装包，未识别的新文件不会自动列为可下载。游戏不随应用安装。'],['探索与热门','分类内可筛选和继续加载。「热门榜」展示 GitHub Trending 今日、本周、本月原始顺序及新增星数，缓存半小时。新项目榜另按创建时间和累计星标筛选。'],['问 Copilot','在卡片、详情或对比页点「问 Copilot」。快速问答查看项目说明节选和最新发布。深度分析按问题选择默认分支源码与文档，参考近期反馈。资料覆盖有限，不能代替编译或实测。两种模式可接着追问。'],['二次开发','在项目或问答里点「二次开发」，填入目标并预览。复制后粘贴给 Codex 或 WorkBuddy。包含仓库和发布页链接、同一组项目在本次运行中的问答与资料链接。不会启动外部助手、调用接口或自动发送。退出前请复制要保留的对话。'],['自动发现','启动时和运行中每 6 小时联网刷新 ESP32，断网保留旧推荐。人工精选固定保留。物料、芯片、分类和固件匹配来自文字或文件名，可能误判。分数只衡量资料是否齐备，独立固件得 30 分，只有压缩包得 15 分。'],['找开发板项目','进入「ESP32 专题」，先选用途和芯片。精选项目只列出已整理的芯片，更多型号请查项目说明。点击图片可放大，方向键切换。全站配图来自公开项目说明，可能包含示意图。加载时会连接图片来源并在本机缓存。'],['想直接用软件','搜索用途 → 点击项目标题 → 核对作者、系统和芯片 → 保存安装包。按文件名初筛，架构未注明的包需自行核对。应用不会替你安装或运行文件。'],['想修改开源软件','克隆会复制项目源码，默认放在个人目录 Projects/GitHub。克隆后到「已克隆项目」打开工作台。源代码通常需要编译，不能直接当成安装包使用。'],['想管理自己的项目','点顶部「本机仓库与同步」回到仓库列表。提交保存到本机，推送才会上传。网页登录后允许浏览器打开增强版即可返回。'],['中文与隐私','中文关键词由词表和可选的本机 Qwen2.5 1.5B 处理，查询会发往 GitHub。通过 GitHub 接口读取公开仓库，不上传本地项目。模型只读项目资料，不执行其中的命令。AI 结果可能有误，请以原文为准。'],['更新与版本','此版本为非官方本地签名版本。请到左侧「探源Hub 更新」检查版本与网络。收藏提醒只跟踪项目正式发布。翻译词典来自 lldwb/github-desktop-zh-cn，许可证保存在应用资源内。']]){node('h3',h,'',a);node('p',p,'',a)}
+ const a=panel()
+ let guide
+ try{guide=await call('guide')}catch{node('p','离线说明文件缺失，请从项目发行页获取完整安装包。','',a);return}
+ if(turn!==t)return
+ const searchBox=node('input',null,'guide-search',a)
+ searchBox.type='search';searchBox.placeholder='搜索说明，例如「推送」或「固件」'
+ searchBox.setAttribute('aria-label','搜索说明')
+ const sections=guide.split(/^## /m).slice(1).map(part=>{
+   const [title,...paragraphs]=part.trim().split(/\n\n+/)
+   const section=node('section',null,'guide-topic',a)
+   node('h3',title,'',section)
+   for(const paragraph of paragraphs)node('p',paragraph,'',section)
+   return section
+ })
+ const none=node('p','没有找到相关说明，请更换关键词。','',a);none.hidden=true
+ searchBox.oninput=()=>{
+   const needle=searchBox.value.trim().toLowerCase()
+   for(const section of sections)section.hidden=!section.textContent.toLowerCase().includes(needle)
+   none.hidden=sections.some(section=>!section.hidden)
+ }
+ node('h3','提醒设置与官方版本记录','',a)
  btn(a,db.notify?'关闭收藏自动检查与通知':'开启收藏自动检查与通知',async()=>{await call('notify',{on:!db.notify});db=await call('state');render()})
  btn(a,'官方版本记录',()=>call('notes'))
  }
