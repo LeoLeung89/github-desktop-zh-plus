@@ -81,3 +81,14 @@ header form,header input{min-width:0}
 #draft{height:clamp(150px,35vh,490px);font-size:14px;line-height:1.65}
 @media(max-width:930px){.grid{grid-template-columns:repeat(auto-fill,minmax(246px,1fr))}}
 .chatAnswer code{font-size:.92em;background:var(--pale);border-radius:4px;padding:1px 3px}
+#browse{margin:0 0 14px}
+#browse .push{margin-left:auto}
+#browse button,header form button{font-size:13px;white-space:nowrap}
+#aiSearch{font-weight:650}
+.rankTag{position:absolute;z-index:2;top:12px;left:12px;background:#132935ed;color:#fff;border-radius:9px;padding:5px 10px;font-size:13px;pointer-events:none;font-weight:620}
+.why{line-height:1.55;margin:0 0 12px;color:var(--green);background:var(--mint);border-radius:10px;padding:9px 10px;font-size:13px;overflow-wrap:anywhere}
+.findSummary{flex-basis:100%;color:var(--text)}
+#title,#subtitle{overflow-wrap:anywhere;max-width:100%}
+#needInput{margin:15px 0}
+@media(max-width:890px){header{flex-wrap:wrap}header form{flex-basis:100%}#tools{margin-left:0}}
+.buildInfo{margin:0 0 9px;font-size:12px;overflow-wrap:anywhere}

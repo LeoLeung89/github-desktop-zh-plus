@@ -103,4 +103,15 @@ function task(x,clones){
  }
  return lines.join('\n').replace(/\r\n?/g,'\n')
 }
-module.exports={ask,stop,task,history}
+let finding=null
+function stopFind(){if(finding){finding.cancelled=true;finding.cancel();finding.proc?.kill()}}
+async function find(need,progress){
+ if(finding)throw Error('已有搜索在进行，请稍候')
+ const op=finding={}
+ op.stopped=new Promise(resolve=>{op.cancel=()=>resolve([{},{}])})
+ try{
+  return await Promise.race([require('./finder.cjs').find(need,op,invoke,progress),op.stopped.then(()=>{throw Error('已停止搜索')})])
+ }
+ finally{finding=null}
+}
+module.exports={ask,stop,task,history,find,stopFind}

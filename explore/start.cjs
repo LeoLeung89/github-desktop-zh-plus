@@ -85,6 +85,10 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  if(!win||e.sender!==win.webContents||e.senderFrame!==win.webContents.mainFrame)throw Error('窗口不匹配')
  const id=x.id?c.valid(x.id):null
  switch(op){
+ case 'trending':return require('./finder.cjs').trending(x.period,!!x.force)
+ case 'trendSite':return shell.openExternal(require('./finder.cjs').source(x.period))
+ case 'find':return ai.find(x.need,message=>send('finding',message))
+ case 'cancelFind':return ai.stopFind()
  case 'refresh':if(!smoke)await feed.refresh(send);return
  case 'firmware':return download(id,x.name,true)
  case 'history':return ai.history(x)
@@ -154,7 +158,7 @@ app.whenReady().then(()=>{
   const refresh=()=>feed.refresh(send)
   setTimeout(refresh,2200)
   setInterval(refresh,6*3600000)
-  app.on('before-quit',()=>{ai.stop()})
+  app.on('before-quit',()=>{ai.stop();ai.stopFind()})
  }
  if(!smoke&&db.notify&&db.stars.length)setTimeout(check,4000)
  setInterval(()=>{if(db.notify&&db.stars.length)check()},6*3600000)

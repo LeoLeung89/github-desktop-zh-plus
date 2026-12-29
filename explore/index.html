@@ -1,13 +1,13 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>探索开源</title><link rel="stylesheet" href="ui.css"><script defer src="icons.js"></script><script defer src="system-ui.js"></script><script defer src="match.js"></script><script defer src="assistant-ui.js"></script><script defer src="hub.js"></script><script defer src="gallery.js"></script><script defer src="ui.js"></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>探索开源</title><link rel="stylesheet" href="ui.css"><script defer src="icons.js"></script><script defer src="system-ui.js"></script><script defer src="match.js"></script><script defer src="assistant-ui.js"></script><script defer src="hub.js"></script><script defer src="gallery.js"></script><script defer src="browse.js"></script><script defer src="ui.js"></script></head>
 <body><aside>
 <button id="work" data-icon="home">本机仓库</button><hr>
 <button data-nav="explore">发现</button><button data-nav="trend">热门</button><button data-nav="stars">收藏</button>
 <button data-nav="downloads">下载</button><button data-nav="clones">源码</button><button data-nav="updates">提醒<span id="badge"></span></button>
 <div class="spacer"></div><button data-nav="system">更新</button><button data-nav="help">使用说明</button>
 </aside>
-<main><header><h1 id="crumb">探索开源</h1><form><input type="search" id="query" aria-label="GitHub 全站搜索" maxlength="140" placeholder="搜项目、用途或 GitHub 地址"><kbd>⌘ K</kbd><button class="primary">搜索</button></form><div id="tools"></div><small id="arch"></small></header>
+<main><header><h1 id="crumb">探索开源</h1><form><input type="search" id="query" aria-label="GitHub 全站搜索" maxlength="600" placeholder="输入关键词、项目链接或一句需求"><kbd>⌘ K</kbd><button type="submit">搜索</button><button class="primary" type="button" id="aiSearch" title="用 Copilot 按需求找开源项目">AI 找项目</button></form><div id="tools"><button hidden id="lastFind">上次搜索</button></div><small id="arch"></small></header>
 <article><nav id="topics"></nav>
-<div id="hub" hidden></div><section id="filters"><div id="quick"></div><select id="chip" aria-label="芯片"><option value="">全部芯片</option></select>
+<div class="actions" id="browse" hidden></div><div id="hub" hidden></div><section id="filters"><div id="quick"></div><select id="chip" aria-label="芯片"><option value="">全部芯片</option></select>
 <select id="lang" aria-label="编程语言"><option value="">全部语言</option><option>Swift</option><option>Python</option><option>JavaScript</option><option>TypeScript</option><option>Rust</option><option>Go</option><option>C++</option><option>Java</option></select>
 <select id="stars" aria-label="星标"><option value="0">不限星标</option><option value="100">100 星以上</option><option value="1000">1,000 星以上</option><option value="10000">1 万星以上</option></select>
 <select id="sort" aria-label="排序"><option value="stars">星标最多</option><option value="updated">最近更新</option><option value="forks">复刻最多</option></select>

@@ -6,6 +6,7 @@ function assessHere(r,a,text){
 }
 function buildPool(){
  const live=new Map((db.feed?.items||[]).map(r=>[r.id.toLowerCase(),r]))
+ for(const [id,item] of extraESP)if(!live.has(id))live.set(id,item)
  const curated=db.catalog.filter(r=>r.scope==='esp').map(r=>{
   const k=r.id.toLowerCase(),row=live.get(k);live.delete(k)
   const rec=enrich({...row,...r,stars:row?.stars??r.stars,date:row?.date||r.date})
@@ -65,7 +66,9 @@ function espList(){
  if(page>1)btn(p,'上一页',()=>{page--;render()})
  if(results.length>size)node('small',page+' / '+Math.ceil(results.length/size),'',p)
  if(page*size<results.length)btn(p,'下一页',()=>{page++;render()})
- btn(p,'GitHub 继续搜',()=>{$('#query').value=[board||(chipsel&&chipsel!=='通用库'&&chipsel!=='ESP32'?'esp32-'+chipsel:'esp32'),groups[group]].join(' ').trim();topic='globe';nav('explore')})
+ espResults=results
+ moreEsp(results,size)
+
 }
 function fileList(box,r,a){
  const selected=topic==='esp'&&view==='explore'

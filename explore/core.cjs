@@ -24,7 +24,12 @@ async function api(p,ttl=240000){
 }
 function valid(id){if(!/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}\/[a-zA-Z0-9_.-]{1,100}$/.test(id)||id.endsWith('/..')||id.endsWith('/.'))throw Error('请使用 作者/项目名');return id}
 function summary(r){if(r.private!==false)throw Error('仅支持公开项目');return {id:valid(r.full_name),desc:r.description||'',stars:r.stargazers_count,lang:r.language,date:r.pushed_at?.slice(0,10),license:r.license?.spdx_id,archived:r.archived,topics:r.topics||[],forks:r.forks_count}}
-async function repo(id){return summary(await api('repos/'+valid(id)))}
+const reading=new Map()
+async function repo(id){
+ valid(id)
+ if(!reading.has(id))reading.set(id,api('repos/'+id).then(summary).finally(()=>reading.delete(id)))
+ return reading.get(id)
+}
 const terms={'自动去除照片背景':'background removal','抠图':'background removal','去背景':'background removal','硬盘测速':'disk benchmark','磁盘测速':'disk benchmark','硬盘监控':'disk monitor','硬盘检测':'disk health','硬盘':'disk','测速':'benchmark','菜单栏':'menu bar','剪贴板':'clipboard','截图':'screenshot','录屏':'screen recorder','视频下载':'video downloader','视频剪辑':'video editor','播放器':'player','翻译':'translator','记事本':'notes','随手记':'notes','笔记':'notes','待办':'todo','提醒':'reminder','密码管理':'password manager','文件管理':'file manager','图片压缩':'image compression','语音识别':'speech recognition','人工智能':'AI','本地大模型':'llm','大模型':'llm','相机':'camera','照片':'photo','图片':'image','开源':'','软件':'','工具':'','苹果电脑':'macos','苹果':'macos','汉化':'中文','桌面':'desktop','下载器':'downloader','浏览器':'browser','音乐':'music','智能家居':'home automation','效率':'productivity'}
 let worker,seq=0,pending=new Map(),idle
 function ai(mode,input){
@@ -51,7 +56,7 @@ async function search({q='',sort='stars',lang='',days=0,page=1,stars=0}){
  if(/^[\w-]+\/[\w.-]+$/.test(q))return {items:[await repo(q.replace(/\.git$/,''))],total:1,query:q}
  let text=await query(q)
  let terms=[text,'is:public','archived:false',lang?'language:'+lang:'',days?'created:>='+new Date(Date.now()-days*86400000).toISOString().slice(0,10):'',stars?'stars:>='+Number(stars):''].join(' ').trim()
- const key='search/repositories?'+new URLSearchParams({q:terms,sort,order:'desc',page,per_page:12})
+ const key='search/repositories?'+new URLSearchParams({q:terms,...(sort==='best'?{}:{sort,order:'desc'}),page,per_page:12})
  let res,stale=false
  try{res=await api(key)}catch(err){const old=cache.get(key);if(!old||Date.now()-old.until>86400000)throw err;res=old.x;stale=true}
  return {stale,items:res.items.filter(r=>!r.private).map(summary),total:res.total_count,query:text}
