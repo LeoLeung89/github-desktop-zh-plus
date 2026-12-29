@@ -2,6 +2,8 @@
 
 # 探源Hub
 
+[功能介绍与使用指南](https://leoleung89.github.io/github-desktop-zh-plus/) · [下载离线 HTML（两版通用，约 3 MB）](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.1/TanyuanHub-Guide.html)
+
 **在 Mac 上发现开源项目，用中文读懂它，再决定要不要动手开发。**
 
 两款都适用于 Apple 芯片 Mac，最低 macOS 13。只想找项目，建议先下载轻量版。
