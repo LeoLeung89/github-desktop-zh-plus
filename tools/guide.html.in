@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探源Hub · 功能介绍与使用指南</title>
+<meta name="description" content="为 Apple 芯片 Mac 选择探源Hub。看真实界面，学会用中文找项目、分析源码、提交改动和推送到 GitHub。">
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--fg:#141b2c;--muted:#506079;--blue:#075fc8;--card:#fff;--line:#8699b634;--bar:#f5f7fbdc;--wash:#e7f1ff;--tint:#cfe6ff}
+@media(prefers-color-scheme:dark){:root{--bg:#10141e;--fg:#f3f6ff;--muted:#abbad1;--blue:#7fbaff;--card:#191f2c;--bar:#10141edc;--wash:#192b44;--tint:#203d6a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow-wrap:anywhere}
+main,nav,footer{width:min(1120px,91%);margin:auto}header{position:sticky;top:0;z-index:3;background:var(--bar);backdrop-filter:blur(24px) saturate(155%);border-bottom:1px solid var(--line)}
+nav,nav a,.line,.buttons,footer{display:flex;align-items:center;gap:18px}
+nav{height:68px}nav a{font-size:14px;color:var(--muted)}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+nav a:first-child{gap:6px;font-size:19px;color:var(--fg);font-weight:700;margin-right:auto}
+nav img{width:42px;height:42px}section,details{scroll-margin-top:86px}
+.hero{display:grid;grid-template-columns:0.8fr 1.2fr;align-items:center;gap:3%;padding:72px 0 60px;position:relative}
+.hero:before{content:"";pointer-events:none;position:absolute;inset:0 -3%;z-index:-1;background:radial-gradient(ellipse 56% 68% at 68% 50%,var(--tint),transparent)}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(38px,4vw,58px);line-height:1.17;letter-spacing:-.04em;margin:16px 0 20px}h1 span,.eyebrow{color:var(--blue)}.eyebrow{font-size:14px;font-weight:650;letter-spacing:.05em}
+p,small,figcaption{color:var(--muted)}small{display:block;font-size:13px}h2{font-size:clamp(25px,3vw,36px);letter-spacing:-.03em;line-height:1.34;margin:8px 0 20px}h3{font-size:22px;line-height:1.4}
+figure{min-width:0}figure img{width:100%;display:block;border-radius:16px;box-shadow:0 15px 42px #0d33631f;border:1px solid var(--line);cursor:zoom-in}figcaption{font-size:13px;text-align:center;margin-top:14px}
+.buttons{flex-wrap:wrap;gap:12px;margin:24px 0 12px}button,input{font:inherit}button,.cta{color:var(--fg);background:var(--card);padding:10px 19px;border-radius:24px;border:1px solid var(--line);cursor:pointer;font-weight:550;font-size:15px}
+button[aria-pressed=true],.cta.primary{color:white;background:#0664d9;border-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.block{padding:44px 0;border-top:1px solid var(--line)}
+.grid,.feature{display:grid;gap:22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+article{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;display:flex;flex-direction:column;align-items:start;gap:14px}
+article .cta{margin-top:auto}article strong{font-size:14px;color:var(--blue)}.note{padding:16px 20px;border-radius:16px;background:var(--wash);margin-top:20px;font-size:14px;color:var(--fg)}
+.feature{grid-template-columns:1.2fr 1fr;align-items:center;gap:5%}.feature+.feature{margin-top:60px}
+ol{padding-left:1.4em;margin-bottom:0}li{margin:10px 0}li::marker{font-weight:700;color:var(--blue)}
+.line{flex-wrap:wrap;justify-content:space-between;margin:12px 0 22px;gap:10px}.line button{margin:0 4px 4px 0}
+input{background:var(--card);color:var(--fg);border:1px solid var(--line);padding:10px 16px;border-radius:14px;width:min(100%,350px)}
+details{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:15px 20px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}details p{margin-top:12px;max-width:52em}details p:last-child{margin-bottom:6px}
+footer{padding:24px 0 36px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--line)}footer small{margin-right:auto}
+dialog{border:0;background:var(--card);color:var(--fg);border-radius:20px;padding:12px;max-width:96vw}dialog::backdrop{background:#040d21b8}dialog img{display:block;max-width:90vw;max-height:76vh;margin:8px auto}dialog form{text-align:right}
+[hidden]{display:none!important}
+@media(max-width:850px){.hero,.feature{grid-template-columns:1fr;gap:30px}.hero{padding:40px 0}h1 br{display:none}.hero p{max-width:35em}.feature figure{order:2}.grid{gap:12px}article{padding:20px}.feature+.feature{margin-top:28px}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}nav{gap:13px;height:58px}nav a{font-size:13px}nav a:first-child{font-size:16px}nav img{width:32px;height:32px}.hideSmall{display:none}.buttons{gap:8px}h1{font-size:36px}h1 br{display:block}.block{padding:30px 0}input{width:100%}.line button{padding:8px 12px}details{padding:13px 15px}body{font-size:15px}}
+@media print{header,.line,dialog,.buttons{display:none}.hero,.feature{display:block}figure{width:70%}article,details,figure{break-inside:avoid}}
+</style></head><body id="top">
+<header><nav aria-label="主导航"><a href="#top"><img alt="" src="@icon@">探源Hub</a><a href="#choose">下载</a><a href="#start">上手</a><a href="#guide">使用指南</a><a class="hideSmall" href="@repo@">GitHub ↗</a></nav></header>
+<main>
+<section class="hero"><div><div class="eyebrow">Apple 芯片 Mac · macOS 13 及以上</div>
+<h1>找到开源项目，<br><span>看懂怎么用。</span></h1>
+<p>搜「截图」找现成工具，或从小智 AI 开始研究 ESP32。先看界面和发布文件，再决定下载软件、分析代码，还是动手修改。</p>
+<div class="buttons"><a class="cta primary" href="#choose">选择适合我的版本</a><a class="cta" href="#start">看操作示例</a></div>
+<small>免费开源 · 非 GitHub 官方产品 · 当前为测试版</small></div>
+<figure><picture><source media="(prefers-color-scheme:dark)" srcset="@dark@"><img src="@light@" alt="轻量版的精选项目和左侧分类"></picture><figcaption>轻量版 · 浏览项目截图，点书签保存到本机</figcaption></figure></section>
+<section id="choose" class="block"><div class="eyebrow">下载与安装</div><h2>只想找软件，还是也要管理代码？</h2>
+<div class="grid"><article><strong>日常找软件 · 轻量版 @lv@</strong><h3>解压就能用</h3>
+<p>用中文关键词搜索、浏览热门榜、收藏项目。可选本机 AI 分析，或把问题复制到 Copilot 网页。</p>
+<p>下载约 2.8 MB。解压后把应用拖到「应用程序」或外置盘。无需下载 GitHub Desktop。</p>
+<a class="cta primary" href="@lite@">下载轻量版 ZIP ↓</a><a href="@lr@">发行说明与校验值 ↗</a></article>
+<article><strong>需要提交与同步 · 完整版 @fv@</strong><h3>从看项目到推送代码</h3>
+<p>在同一窗口克隆仓库、比较改动、切换分支和推送。可以在应用内问 Copilot，需单独授权。</p>
+<p>安装助手约 10.5 MB，另下载约 556 MB，装好约 1.21 GB。解压运行助手，安装时建议预留 5 GB。</p>
+<a class="cta" href="@full@">下载完整版安装助手 ↓</a><a href="@fr@">发行说明与校验值 ↗</a></article></div>
+<div class="note"><b>首次打开前</b>　两版可并存，收藏分别保存。两版均为本地签名，未经 Apple 公证。请核对发行页和校验值。遇到无法验证开发者的提示，先看<a href="#safety" id="safetyLink">安装注意事项</a>。不要关闭系统安全功能。</div></section>
+<section id="start" class="block"><div class="eyebrow">操作示例</div><h2>用小智 AI 试一次</h2>
+<div class="feature"><figure><img loading="lazy" src="@handoff@" alt="完整版中小智 AI 的二次开发提示词预览"><figcaption>完整版 · 二次开发提示词预览</figcaption></figure>
+<div><h3>从一个名字到一条开发任务</h3><ol><li>搜「小智」或粘贴 <a href="https://github.com/78/xiaozhi-esp32">78/xiaozhi-esp32</a> 的仓库地址，确认作者、板型和发布文件。</li><li>在轻量版点「查看项目」，使用已配置的本机模型，或复制问题到 Copilot 网页。完整版可直接点「问 Copilot」。</li><li>在「二次开发」里写下「帮我核对这块板的固件和接线说明」。检查提示词，复制给 Codex 或 WorkBuddy。关闭前保存需要的回答。</li></ol></div></div>
+<div class="feature"><figure><img loading="lazy" src="@git@" alt="示例仓库中 README 文件新增的内容和提交按钮"><figcaption>完整版 · 绿色区域是新增内容</figcaption></figure><div><h3>改完代码，怎么让别人看到？</h3><ol><li>点「本机仓库与同步」，核对仓库和分支。查看逐行差异，勾选需要提交的文件，排除密码和私人配置。</li><li>写摘要，提交到本机。此时远端还没有这次改动。</li><li>首次发布时核对公开范围。已有远端时先获取更新，按需拉取，确认没有冲突再推送。</li></ol></div></div></section>
+<section id="guide" class="block"><div class="eyebrow">使用方法与注意事项</div><h2>按你手上的版本查</h2>
+<p>轻量版入口在左侧栏下方。完整版点「探索开源」→「使用说明」。新版应用里的指南都支持离线查阅。</p>
+<div class="line"><div id="switch" hidden><button data-tab="lite" aria-pressed="true">轻量版</button><button data-tab="full" aria-pressed="false">完整版</button><button data-tab="all" aria-pressed="false">全部</button></div>
+<input hidden type="search" id="q" placeholder="查找安装、推送、模型、固件…" aria-label="搜索两版指南"></div>
+<p id="empty" hidden role="status">没有匹配的说明，请换个关键词。</p>
+@topics@
+</section></main>
+<footer><small>探源Hub · 界面截图仅作示例，项目信息以原仓库为准。</small><a href="@repo@">源码与许可</a><a href="@repo@/issues">反馈问题</a><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="zoom"><form method="dialog"><button>关闭预览</button></form><img alt=""></dialog>
+<script>
+const all=s=>Array.from(document.querySelectorAll(s)),q=document.querySelector('#q'),sw=document.querySelector('#switch'),zoom=document.querySelector('#zoom');
+let mode='lite';
+function refresh(){
+ const k=q.value.trim().toLowerCase();
+ let count=0;
+ all('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.tab)));
+ all('details').forEach(d=>{
+   d.hidden=!!(k?!d.textContent.toLowerCase().includes(k):mode!=='all'&&mode!==d.dataset.kind);
+   if(!d.hidden){d.open=!!k||count===0;count++}
+ });
+ document.querySelector('#empty').hidden=count!==0
+}
+q.hidden=sw.hidden=false;
+all('[data-tab]').forEach(b=>b.onclick=()=>{mode=b.dataset.tab;q.value='';refresh()});
+q.oninput=()=>{if(q.value.trim())mode='all';refresh()};
+function safety(){mode='all';q.value='';refresh();all('details').forEach(d=>d.open=d.dataset.safe==='yes');document.querySelector('#safety').scrollIntoView()}
+document.querySelector('#safetyLink').onclick=e=>{e.preventDefault();safety()};
+all('figure img').forEach(im=>{
+ im.tabIndex=0;im.setAttribute('role','button');im.setAttribute('aria-label','放大'+im.alt);
+ im.onclick=()=>{const big=zoom.querySelector('img');big.src=im.currentSrc||im.src;big.alt=im.alt;zoom.showModal()};
+ im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();im.click()}}
+});
+refresh(); if(location.hash==='#safety')safety();
+</script></body></html>
