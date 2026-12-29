@@ -1,6 +1,10 @@
-# GitHub Desktop 中文增强版
+# 源探 · Apple 芯片 Mac 测试版
 
-面向 Apple 芯片 Mac 的非官方本地增强项目。基于 GitHub Desktop 4.0.1，将中文仓库管理、开源项目搜索和本机 AI 放在同一窗口。
+一个窗口挑选开源项目、克隆源码、核对改动、管理版本。基于 GitHub Desktop 的非官方本机增强工具，与 GitHub 无隶属关系。
+
+## 安装
+
+参阅 [安装说明](INSTALL.md)。macOS 13 及以上，Apple 芯片，预留 5 GB，联网下载约 556 MB。此候选版没有 Developer ID 签名或 Apple 公证。尚未发布正式安装包。
 
 ## 能做什么
 
@@ -37,8 +41,10 @@ Copilot 收到公开项目资料、问题及近期上下文。可能消耗账号
 | `explore/apply.cjs`、`dict.json` | 中文界面词典及替换逻辑 |
 | `explore/update.py`、`maintenance.cjs`、`selftest.cjs` | 更新、验证和回退 |
 
-## 当前限制与来源
+## 许可证与来源
 
-此版本依赖本机外置盘路径、GitHub CLI、Python、Node 及另行部署的模型环境。仓库不含安装包、模型权重、用户资料和账号授权。暂未做面向其他电脑的通用安装和苹果公证。
+源探原创代码、安装助手和自有图标采用 [GPL-3.0-only](LICENSE)。分发时请保留许可、署名和修改说明，并按协议提供对应源码。第三方组件沿用各自条款。
 
-上游为 [GitHub Desktop](https://github.com/desktop/desktop)。中文词典来自 [lldwb/github-desktop-zh-cn](https://github.com/lldwb/github-desktop-zh-cn)，见 [词典许可证](explore/dict-LICENSE) 和 [来源说明](explore/NOTICE.txt)。当前尚未为新增代码选定公开分发许可证。
+- [上游桌面应用源码](https://github.com/desktop/desktop)使用 [MIT](explore/desktop-MIT.txt)。官方二进制由使用者直接从 GitHub 获取，另受[应用条款](https://docs.github.com/en/site-policy/github-terms/github-open-source-applications-terms-and-conditions)约束。
+- [中文词典](https://github.com/lldwb/github-desktop-zh-cn)保留 [GPL 第三版许可](explore/dict-LICENSE)及[来源与摘要](explore/NOTICE.txt)。
+- 本项目不授予第三方商标和素材授权。请分发安装助手及对应源码，勿直接打包本地生成的应用、账号数据、模型或缓存。

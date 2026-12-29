@@ -4,15 +4,15 @@ const feed=require('./discover.cjs'),match=require('./match.js')
 const ai=require('./assistants.cjs')
 const smoke=process.env.LEO_ZH_CHECK
 if(smoke)require('./selftest.cjs')
-app.setName('GitHub Desktop')
-if(!smoke)app.setPath('userData',path.join(app.getPath('appData'),'GitHub Desktop'))
+app.setName('源探')
+if(!smoke)app.setPath('userData',path.join(app.getPath('appData'),'Yuantan'))
 const {WebContentsView}=require('electron')
 let host
 app.on('browser-window-created',(_,w)=>{if(!host)host=w})
 require('../main.js')
 boot()
 function boot(){
-let win;const dir=smoke?app.getPath('userData'):path.join(app.getPath('appData'),'GitHub 中文增强版'),file=path.join(dir,'library.json')
+let win;const dir=smoke?app.getPath('userData'):path.join(app.getPath('appData'),'Yuantan'),file=path.join(dir,'library.json')
 fs.mkdirSync(dir,{recursive:true})
 let db={stars:[],downloads:[],clones:[],notify:true};if(fs.existsSync(file))Object.assign(db,JSON.parse(fs.readFileSync(file)))
 const save=()=>{fs.writeFileSync(file+'.tmp',JSON.stringify(db),{mode:0o600});fs.renameSync(file+'.tmp',file);send('state',db)}
@@ -123,6 +123,7 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  case 'release':return c.release(id)
  case 'readme':return c.readme(id)
  case 'external':return shell.openExternal('https://github.com/'+id+(x.releases?'/releases':''))
+ case 'releasesPage':return shell.openExternal('https://github.com/LeoLeung89/github-desktop-zh-plus/releases')
  case 'notes':return shell.openExternal('https://desktop.github.com/release-notes/')
  case 'ai':if(!['intro','analysis','translate'].includes(x.mode))throw Error('无效操作');return c.ai(x.mode,String(x.text).slice(0,6800))
  case 'star':{

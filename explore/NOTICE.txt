@@ -3,3 +3,14 @@ Unofficial local modification. GPL-3.0 translation data: https://raw.githubuserc
 SHA256 e4beb95b5a338a2fcb22a5cb5c846f8147e71a3562f627cc7d1f06f978eac8a2
 See dict-LICENSE and apply.cjs
 Local inference via MLX Qwen2.5-1.5B-Instruct-4bit.
+
+源探 0.1.0 • unofficial local integration for Apple Silicon
+Copyright (c) 2026 LeoLeung89 and contributors
+Original enhancements and installer under GPL-3.0-only. See LICENSE.
+Modified for local generation, Chinese localization, repository browsing and optional AI assistance.
+Desktop source license reproduced in desktop-MIT.txt. Official app and its bundled components are downloaded independently. Their original licenses and terms continue to apply.
+https://docs.github.com/en/site-policy/github-terms/github-open-source-applications-terms-and-conditions
+Translation source (original file, unmodified):
+https://github.com/lldwb/github-desktop-zh-cn/blob/f4ec0769e36a6334e37a5b16c051711100480fd5/dictionaries/4.0.1/zh-CN.json
+The name GitHub Desktop is used to identify the upstream application. No affiliation, endorsement or trademark rights implied.
+No model weights, games, firmware or third-party preview images included.

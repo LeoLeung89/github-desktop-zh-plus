@@ -1,14 +1,15 @@
 const {app,net}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process')
-const root=path.join(path.dirname(path.dirname(path.dirname(process.execPath))),'..','.github-zh-updates')
+const root=path.join(path.dirname(path.dirname(path.dirname(process.execPath))),'..','.yuantan-updates')
 const file=path.join(root,'state.json'),script=path.join(__dirname,'update.py')
 const info=()=>{try{return JSON.parse(fs.readFileSync(file,'utf8'))}catch{return {}}}
 const launch=mode=>spawn('/usr/bin/python3',['-I','-B',script,mode],{stdio:'ignore',detached:true,cwd:'/'})
 exports.attach=(db,save,send)=>{
+ const available=fs.existsSync('/Library/Developer/CommandLineTools/usr/bin/git')||fs.existsSync('/Applications/Xcode.app/Contents/Developer/usr/bin/git')
  let running=false,rollback=false
- function status(){return {...info(),enabled:db.autoUpdate!==false,running,version:app.getVersion()}}
+ function status(){if(!available)return {version:app.getVersion(),manual:true,msg:'自动构建需要 Apple 命令行工具。可从源探发布页获取新的安装助手。'};return {...info(),enabled:db.autoUpdate!==false,running,version:app.getVersion()}}
  function check(force=false){
  const s=status()
- if(running||s.pending||(!force&&(!s.enabled||Date.now()-(s.checked||0)<43200000)))return status()
+ if(!available||running||s.pending||(!force&&(!s.enabled||Date.now()-(s.checked||0)<43200000)))return status()
  running=true
  const job=launch('check')
  job.on('error',()=>{running=false;send('progress','无法启动更新程序')})
@@ -16,6 +17,7 @@ exports.attach=(db,save,send)=>{
  return status()
  }
  app.on('will-quit',()=>{
+ if(!available)return
  if(rollback||(db.autoUpdate!==false&&info().pending&&!running))launch(rollback?'rollback':'install').unref()
  })
  setTimeout(()=>check(),9000);setInterval(()=>check(),1800000)

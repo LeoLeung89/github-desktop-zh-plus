@@ -1,0 +1,51 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+unset NODE_OPTIONS NODE_PATH ELECTRON_RUN_AS_NODE
+umask 077
+res="$(cd "$(dirname "$0")" && pwd)"
+destination="$1"
+mkdir -p "$destination"
+target="$destination/源探.app"
+if [[ -e "$target" || -L "$target" ]];then echo "目标位置已有源探，请选择其他文件夹。";exit 1;fi
+tmp="$(mktemp -d "$destination/.yuantan.XXXXXXXX")"
+trap 'rm -rf -- "$tmp"' EXIT
+archive="$tmp/official.zip"
+if [[ -n "${2:-}" ]];then cp "$2" "$archive"
+else
+ echo "正在下载 GitHub Desktop 4.0.1（约 556 MB）…"
+ curl -q --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 25 --max-time 1800 --max-filesize 950000000 -o "$archive" 'https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktop-arm64.zip'
+fi
+echo '正在核对下载文件与 GitHub 开发者签名…'
+openssl dgst -sha256 "$archive" | grep -q '4c1540be04b815376fafdb5680c2d3a6085b8ef469ee8050510b200db2a080ce$' || { echo '官方包校验不一致，已停止。';exit 1; }
+ditto -x -k "$archive" "$tmp"
+app="$tmp/GitHub Desktop.app"
+codesign --verify --deep --strict "$app"
+codesign --verify -R='identifier "com.github.GitHubClient" and anchor apple generic and certificate leaf[subject.OU] = "VEKTX9H2N7" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' "$app"
+spctl --assess --type execute "$app"
+echo '正在本机生成源探，保留原始应用与现有仓库…'
+original="$app"
+app="$tmp/源探.app"
+ditto "$original" "$app"
+resources="$app/Contents/Resources"
+dir="$resources/app"
+bin="$app/Contents/MacOS/GitHub Desktop"
+plist="$app/Contents/Info.plist"
+[[ "$(plutil -extract CFBundleShortVersionString raw "$plist")" = '4.0.1' ]]
+[[ ! -e "$dir/explore" ]]
+ditto "$res/explore" "$dir/explore"
+cp "$res/Explore.icns" "$resources/"
+for name in CFBundleDisplayName; do /usr/libexec/PlistBuddy -c "Set :$name 源探" "$plist" || /usr/libexec/PlistBuddy -c "Add :$name string 源探" "$plist";done
+plutil -replace CFBundleIdentifier -string io.github.leoleung89.yuantan "$plist"
+plutil -replace CFBundleIconFile -string Explore.icns "$plist"
+if plutil -extract CFBundleIconName raw "$plist" >/dev/null 2>&1;then plutil -remove CFBundleIconName "$plist";fi
+ELECTRON_RUN_AS_NODE=1 "$original/Contents/MacOS/GitHub Desktop" --expose-internals "$res/patch.cjs" "$dir"
+codesign --force --sign - "$app"
+codesign --verify --deep --strict "$app"
+echo '正在测试启动…'
+LEO_ZH_CHECK=work "$bin" >"$tmp/test.log" 2>&1 || { tail -c 900 "$tmp/test.log"; exit 1; }
+grep -q WORK_OK "$tmp/test.log" || { echo '工作台启动验证未通过';exit 1; }
+[[ ! -e "$target" && ! -L "$target" ]]
+mv -n "$app" "$target"
+[[ ! -e "$app" ]]
+echo '安装完成'

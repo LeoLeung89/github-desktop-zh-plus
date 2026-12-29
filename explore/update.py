@@ -3,18 +3,19 @@ import ctypes,fcntl,hashlib,json,os,plistlib,re,shutil,subprocess,sys,tempfile,t
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 LIVE=HERE.parents[3]
-ROOT=LIVE.parent/'.github-zh-updates'
+ROOT=LIVE.parent/'.yuantan-updates'
 NEXT=ROOT/'ready.app'
 BACK=ROOT/'previous.backup'
 STATE=ROOT/'state.json'
 EX=Path('Contents/Resources/app/explore')
-NODE='/Applications/ChatGPT.app/Contents/Resources/node'
+NODE=LIVE/'Contents/MacOS/GitHub Desktop'
 BASE='https://central.github.com/deployments/desktop/desktop/'
 DICT='https://raw.githubusercontent.com/lldwb/github-desktop-zh-cn/HEAD/dictionaries/{}/zh-CN.json'
 REQ='identifier "com.github.GitHubClient" and anchor apple generic and certificate leaf[subject.OU] = "VEKTX9H2N7" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
 def must(b,msg):
  if not b:raise RuntimeError(msg)
 def run(*cmd,timeout=120,env=None):
+ if cmd[0]==NODE:env=dict(os.environ,ELECTRON_RUN_AS_NODE='1')
  r=subprocess.run(list(map(str,cmd)),capture_output=True,text=True,timeout=timeout,env=env)
  must(not r.returncode,Path(cmd[0]).name+' 失败 '+(r.stderr or r.stdout)[-450:])
  return r.stdout
@@ -82,16 +83,16 @@ def build(archive,lang,source,icon,v,tmp):
  dst=a/EX;r=a/'Contents/Resources';p=a/'Contents/Info.plist'
  for f in [p,r/'app',r/'app/package.json',r/'app/main.js',r/'app/renderer.js']:
   must(f.resolve()==f and f.exists(),'官方应用目录结构发生变化')
- meta=plistlib.loads(p.read_bytes());meta.update(CFBundleDisplayName='GitHub 中文增强版',CFBundleName='GitHub Desktop',CFBundleIdentifier='local.leo.desktop.explore',CFBundleIconFile='Explore.icns')
+ meta=plistlib.loads(p.read_bytes());meta.update(CFBundleDisplayName='源探',CFBundleName='GitHub Desktop',CFBundleIdentifier='io.github.leoleung89.yuantan',CFBundleIconFile='Explore.icns')
  must('x-github-desktop-auth' in str(meta['CFBundleURLTypes']),'登录协议发生变化')
  for k in ['CFBundleIconName']:meta.pop(k,None)
  p.write_bytes(plistlib.dumps(meta));shutil.copyfile(icon,r/'Explore.icns')
  pkg=r/'app/package.json';data=read(pkg)
  must(data['version']==v and data['main']=='./main.js','上游入口变化')
- data.update(main='./explore/start.cjs',productName='GitHub 中文增强版');pkg.write_text(json.dumps(data,ensure_ascii=False))
+ data.update(main='./explore/start.cjs',productName='源探');pkg.write_text(json.dumps(data,ensure_ascii=False))
  shutil.copytree(source,dst,ignore=shutil.ignore_patterns('__pycache__','*.pyc','dict.json','translate.cjs'))
  shutil.copyfile(lang,dst/'dict.json')
- (dst/'NOTICE.txt').write_text(f'GitHub Desktop {v} MIT https://github.com/desktop/desktop\nUnofficial local modification. GPL-3.0 translation data: '+DICT.format(v)+'\nSHA256 '+hashlib.sha256(lang.read_bytes()).hexdigest()+'\nSee dict-LICENSE and apply.cjs\nLocal inference via MLX Qwen2.5-1.5B-Instruct-4bit.\n')
+ (dst/'UPDATE-NOTICE.txt').write_text(f'GitHub Desktop {v} MIT https://github.com/desktop/desktop\nUnofficial local modification. GPL-3.0 translation data: '+DICT.format(v)+'\nSHA256 '+hashlib.sha256(lang.read_bytes()).hexdigest()+'\nSee dict-LICENSE and apply.cjs\nLocal inference via MLX Qwen2.5-1.5B-Instruct-4bit.\n')
  html=r/'app/index.html';text=html.read_text()
  must('<script defer src=renderer.js>' in text,'工作台入口已变化')
  html.write_text(text.replace('<script defer src=renderer.js>','<script defer src=explore/tabs.js></script><script defer src=renderer.js>').replace('</head>','<link href=explore/tabs.css rel=stylesheet></head>'))
@@ -111,7 +112,7 @@ def prepare():
   v=max((x['version'] for x in read(t/'versions') if re.fullmatch(r'\d+\.\d+\.\d+',x['version'])),key=ver)
   write(latest=v)
   if ver(v)<=ver(current):write(msg='已是官方最新稳定版');return
-  must(shutil.disk_usage(ROOT).free>4500000000,'外置盘可用空间不足')
+  must(shutil.disk_usage(ROOT).free>4500000000,'安装盘可用空间不足')
   write(msg='等待或下载 '+v+' 对应的中文词典')
   try:fetch(DICT.format(v),t/'zh',4000000);dictionary(t/'zh',v)
   except Exception:write(msg='暂未取得匹配的中文词典，保留现版，下次自动重试');return

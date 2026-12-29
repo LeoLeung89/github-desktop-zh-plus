@@ -2,7 +2,7 @@
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path'),os=require('os')
 const c=require('./core.cjs')
 const {inspectRepo,excerpt}=require('./research.cjs')
-const node=['/Applications/ChatGPT.app/Contents/Resources/node','/opt/homebrew/bin/node','/usr/local/bin/node'].find(p=>fs.existsSync(p))
+const node=process.execPath
 function selection(x){
  if(!Array.isArray(x.ids)||!x.ids.length||x.ids.length>3)throw Error('请选择一至三个公开仓库')
  const ids=x.ids.map(id=>c.valid(String(id)))
@@ -34,7 +34,7 @@ function invoke(prompt,attachments,op){
  const args=['--no-warnings',path.join(__dirname,'copilot-session.cjs')]
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'gh-assistant-'))
  return new Promise((resolve,reject)=>{
-  const proc=op.proc=spawn(node,args,{cwd:temp,stdio:['pipe','pipe','ignore'],env:{...process.env,PATH:path.join(os.homedir(),'.local/bin')+':/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin'}})
+  const proc=op.proc=spawn(node,args,{cwd:temp,stdio:['pipe','pipe','ignore'],env:{...process.env,ELECTRON_RUN_AS_NODE:'1',PATH:path.join(os.homedir(),'.local/bin')+':/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin'}})
   let output='',timeout=false
   const timer=setTimeout(()=>{timeout=true;proc.kill()},120000)
   proc.stdout.setEncoding('utf8')

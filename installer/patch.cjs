@@ -1,0 +1,11 @@
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const root=process.argv[2]
+const pkg=root+'/package.json',meta=JSON.parse(fs.readFileSync(pkg))
+assert.equal(meta.version,'4.0.1')
+assert.equal(meta.main,'./main.js')
+Object.assign(meta,{main:'./explore/start.cjs',productName:'源探'})
+const html=root+'/index.html',s=fs.readFileSync(html,'utf8')
+assert(s.includes('<script defer src=renderer.js>')&&s.includes('</head>'))
+require(root+'/explore/apply.cjs')
+fs.writeFileSync(pkg,JSON.stringify(meta))
+fs.writeFileSync(html,s.replace('<script defer src=renderer.js>','<script defer src=explore/tabs.js></script><script defer src=renderer.js>').replace('</head>','<link href=explore/tabs.css rel=stylesheet></head>'))

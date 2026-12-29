@@ -1,5 +1,5 @@
 const fs=require('fs'),os=require('os'),path=require('path'),{execFile,spawn}=require('child_process'),{promisify}=require('util'),run=promisify(execFile)
-const gh=path.join(os.homedir(),'.local/bin/gh'), root='/Volumes/sandisk2TB', data=path.join(root,'Apps','GitHub 中文增强版数据')
+const gh=path.join(os.homedir(),'.local/bin/gh'), root=os.homedir(), data=path.join(root,'Library','Application Support','Yuantan','Data')
 const cache=new Map()
 async function api(p,ttl=240000){
  if(cache.get(p)?.until>Date.now())return cache.get(p).x
@@ -37,9 +37,9 @@ function ai(mode,input){
  clearTimeout(idle)
  if(!worker){
  const py=path.join(data,'mlx/bin/python')
- if(!fs.existsSync(py))throw Error('外置盘上的本地模型未就绪')
+ if(!fs.existsSync(py))throw Error('本机 AI 为可选组件，尚未安装。可继续使用普通搜索与仓库管理。')
  const child=worker=spawn(py,['-I','-u',path.join(__dirname,'ai.py'),path.join(data,'model')],{env:{...process.env,HF_HUB_OFFLINE:'1',TOKENIZERS_PARALLELISM:'false'},stdio:['pipe','pipe','ignore']})
- function end(){if(child!==worker)return;worker=null;for(const q of pending.values())q.reject(Error('本地模型未能运行，请检查外置盘或重新启动'));pending.clear()}
+ function end(){if(child!==worker)return;worker=null;for(const q of pending.values())q.reject(Error('本地模型未能运行，请检查可选模型环境'));pending.clear()}
  child.on('error',end);child.on('exit',end);child.stdin.on('error',end)
  require('readline').createInterface({input:child.stdout}).on('line',l=>{try{let r=JSON.parse(l),q=pending.get(r.id);if(q){pending.delete(r.id);if(!pending.size)idle=setTimeout(()=>{if(worker===child&&!pending.size){worker=null;child.stdin.end()}},120000);r.error?q.reject(Error(r.error)):q.resolve(r.out)}}catch{}})
  }
