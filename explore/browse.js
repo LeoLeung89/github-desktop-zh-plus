@@ -25,10 +25,18 @@ function setFilters(){
  const bar=$('#browse');bar.replaceChildren();bar.hidden=!(category||['trend','search','need'].includes(view))
  if(category&&topic==='games'){
   const titles=db.catalog.filter(r=>r.scope==='games')
-  for(const label of ['全部',...new Set(titles.map(r=>r.group))]){
+  for(const label of new Set(['全部','模拟器','AI 辅助',...titles.map(r=>r.group)])){
    btn(bar,label,()=>{section=label;nav('explore')},label===section?'on':'').dataset.genre=label
   }
-  node('small','Apple 芯片 · ARM64 或含 ARM64 的通用版','push',bar)
+  btn(bar,'收录标准',()=>{
+   const body=panelBody('Mac 游戏 · 收录标准')
+   for(const [label,text] of [
+    ['人工精选','公开源码、许可可查、作者有正式 Mac 安装包。星数没有门槛。'],
+    ['Apple 芯片','仅匹配 ARM64 或含 ARM64 的通用版。架构匹配不代表已实机试玩。'],
+    ['AI 辅助','由作者明确说明用 AI 参与开发，仍需满足相同的收录条件。'],
+    ['模拟器','只提供工具，游戏和所需固件请自行合法准备。']
+   ]){node('h3',label,'',body);node('p',text,'',body)}
+  },'push').dataset.gameRules='true'
  }else if(category){
   for(const label of Object.keys(sections[topic]))btn(bar,label,()=>{section=label;nav('explore')},label===section?'on':'')
  }else if(view==='trend'){
@@ -61,9 +69,9 @@ async function showTrend(t,force){
 }
 async function showCategory(t){
  if(topic==='games'){
-  last=db.catalog.filter(r=>r.scope==='games'&&(section==='全部'||r.group===section))
+  last=db.catalog.filter(r=>r.scope==='games'&&(section==='全部'||r.group===section||section==='AI 辅助'&&r.aiAssisted))
   $('#title').textContent='Mac 游戏 · '+last.length+' 款'
-  $('#subtitle').textContent='点击标题查看玩法和安装包 · 打开详情时检查最新发布'
+  $('#subtitle').textContent='Apple 芯片 Mac · 点标题查看介绍和最新安装包'
   list(last)
   return
  }

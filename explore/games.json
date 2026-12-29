@@ -21,6 +21,82 @@
     "tag": "v0.7.0.1"
   },
   {
+    "id": "vectorviolet/highrise",
+    "name": "Highrise",
+    "desc": "滑动合并相同的建筑，把小村庄一步步建成高楼林立的城市。",
+    "note": "作者说明用 Claude Code 辅助编程，设计和试玩由作者完成。",
+    "group": "策略经营",
+    "scope": "games",
+    "stage": "ARM64",
+    "chips": [
+      "策略经营",
+      "AI 辅助"
+    ],
+    "kind": "游戏画面",
+    "photos": [
+      "https://raw.githubusercontent.com/vectorviolet/highrise/main/docs/screenshots/02_build_mode.png"
+    ],
+    "stars": 2,
+    "lang": "Python",
+    "date": "2026-12-11",
+    "license": "MIT",
+    "tag": "v1.2.0",
+    "aiAssisted": true,
+    "verifiedAsset": {
+      "name": "highrise-macos.zip",
+      "digest": "sha256:bdae8b2b9a4ff745390c56823ed8e1cee643ce7e03101c21117ef7b2cfbefcf3"
+    }
+  },
+  {
+    "id": "ares-emulator/ares",
+    "name": "ares",
+    "desc": "一款模拟器，支持多种经典主机和掌机。需自备游戏。",
+    "note": "仅提供模拟器。请自备有权使用的游戏和所需固件。配图为官网示例，界面可能与 Mac 版不同。",
+    "group": "模拟器",
+    "scope": "games",
+    "stage": "通用版",
+    "chips": [
+      "模拟器",
+      "多平台"
+    ],
+    "kind": "官网示例",
+    "photos": [
+      "https://ares-emu.net/img/gallery/famicom_gimmick.png"
+    ],
+    "stars": 1898,
+    "lang": "C++",
+    "date": "2026-05-30",
+    "license": "ISC",
+    "tag": "v148"
+  },
+  {
+    "id": "vectorviolet/chokepoint",
+    "name": "Chokepoint",
+    "desc": "在路口布置防御塔，守住 25 波进攻，再挑战无尽模式。",
+    "note": "作者说明用 Claude Code 辅助编程，设计和试玩由作者完成。",
+    "group": "策略经营",
+    "scope": "games",
+    "stage": "ARM64",
+    "chips": [
+      "策略经营",
+      "AI 辅助"
+    ],
+    "kind": "游戏画面",
+    "photos": [
+      "https://raw.githubusercontent.com/vectorviolet/chokepoint/main/docs/screenshots/02_gameplay.png"
+    ],
+    "stars": 1,
+    "lang": "Python",
+    "date": "2026-12-29",
+    "license": "MIT",
+    "tag": "v1.3.0",
+    "aiAssisted": true,
+    "verifiedAsset": {
+      "name": "chokepoint-macos.zip",
+      "digest": "sha256:204ff5b212889346729ce5b3e33e44aa5079ba8004092900d6ebbcd98ffc3731"
+    }
+  },
+  {
     "id": "widelands/widelands",
     "name": "Widelands",
     "desc": "从伐木和修路开始，建造聚落，安排生产和运输。",
@@ -62,6 +138,55 @@
     "date": "2026-12-27",
     "license": "NOASSERTION",
     "tag": "5.18.1"
+  },
+  {
+    "id": "melonDS-emu/melonDS",
+    "name": "melonDS",
+    "desc": "在 Mac 上体验任天堂 DS 的双屏玩法。需自备游戏。",
+    "note": "仅提供模拟器。请自备有权使用的游戏和所需固件。配图为官网示例，界面可能与 Mac 版不同。",
+    "group": "模拟器",
+    "scope": "games",
+    "stage": "通用版",
+    "chips": [
+      "模拟器",
+      "NDS"
+    ],
+    "kind": "官网示例",
+    "photos": [
+      "https://melonds.kuribo64.net/img/carousel0.png"
+    ],
+    "stars": 5341,
+    "lang": "C++",
+    "date": "2025-11-18",
+    "license": "GPL-3.0",
+    "tag": "1.1"
+  },
+  {
+    "id": "vectorviolet/logic-games",
+    "name": "Logic Games",
+    "desc": "汉诺塔、推箱子、华容道式挪车等五种益智小游戏。",
+    "note": "作者说明用 Claude Code 辅助编程，设计和试玩由作者完成。",
+    "group": "休闲益智",
+    "scope": "games",
+    "stage": "ARM64",
+    "chips": [
+      "休闲益智",
+      "AI 辅助"
+    ],
+    "kind": "游戏画面",
+    "photos": [
+      "https://raw.githubusercontent.com/vectorviolet/logic-games/main/docs/hanoi_drag.png"
+    ],
+    "stars": 0,
+    "lang": "Python",
+    "date": "2026-12-11",
+    "license": "MIT",
+    "tag": "v0.3.0",
+    "aiAssisted": true,
+    "verifiedAsset": {
+      "name": "logic-games-macos.zip",
+      "digest": "sha256:23e6a3c8bf6f2b7bafa2ee29f4125e90642d7264d8342ab0cd31c2d17be356e9"
+    }
   },
   {
     "id": "ppy/osu",
