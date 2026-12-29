@@ -6,8 +6,8 @@ umask 077
 res="$(cd "$(dirname "$0")" && pwd)"
 destination="$1"
 mkdir -p "$destination"
-target="$destination/源探.app"
-if [[ -e "$target" || -L "$target" ]];then echo "目标位置已有源探，请选择其他文件夹。";exit 1;fi
+target="$destination/探源Hub.app"
+if [[ -e "$target" || -L "$target" ]];then echo "目标位置已有探源Hub，请选择其他文件夹。";exit 1;fi
 tmp="$(mktemp -d "$destination/.yuantan.XXXXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
 archive="$tmp/official.zip"
@@ -23,9 +23,9 @@ app="$tmp/GitHub Desktop.app"
 codesign --verify --deep --strict "$app"
 codesign --verify -R='identifier "com.github.GitHubClient" and anchor apple generic and certificate leaf[subject.OU] = "VEKTX9H2N7" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists' "$app"
 spctl --assess --type execute "$app"
-echo '正在本机生成源探，保留原始应用与现有仓库…'
+echo '正在本机生成探源Hub，保留原始应用与现有仓库…'
 original="$app"
-app="$tmp/源探.app"
+app="$tmp/探源Hub.app"
 ditto "$original" "$app"
 resources="$app/Contents/Resources"
 dir="$resources/app"
@@ -35,7 +35,8 @@ plist="$app/Contents/Info.plist"
 [[ ! -e "$dir/explore" ]]
 ditto "$res/explore" "$dir/explore"
 cp "$res/Explore.icns" "$resources/"
-for name in CFBundleDisplayName; do /usr/libexec/PlistBuddy -c "Set :$name 源探" "$plist" || /usr/libexec/PlistBuddy -c "Add :$name string 源探" "$plist";done
+/usr/bin/sips -s format png -z 256 256 "$resources/Explore.icns" --out "$dir/static/logo-64x64@2x.png" >/dev/null
+for name in CFBundleDisplayName; do /usr/libexec/PlistBuddy -c "Set :$name 探源Hub" "$plist" || /usr/libexec/PlistBuddy -c "Add :$name string 探源Hub" "$plist";done
 plutil -replace CFBundleIdentifier -string io.github.leoleung89.yuantan "$plist"
 plutil -replace CFBundleIconFile -string Explore.icns "$plist"
 if plutil -extract CFBundleIconName raw "$plist" >/dev/null 2>&1;then plutil -remove CFBundleIconName "$plist";fi

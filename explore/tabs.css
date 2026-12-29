@@ -1,13 +1,158 @@
-#leoNav{position:fixed;z-index:50000;top:0;height:44px;left:0;right:0;padding:0 81px;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(110deg,#142b36,#204447);-webkit-app-region:drag}
-#leoNav button{font:500 14px/31px -apple-system,"PingFang SC",sans-serif;background:none;border:0;color:#e7f6f6;cursor:pointer;border-radius:7px;padding:0 12px;-webkit-app-region:no-drag}
-#leoNav button:hover{background:#386064}#leoNav button.selected{background:#a6ecd6;color:#133c39;font-weight:700}
-#desktop-app-container{position:absolute;top:44px;bottom:0;height:calc(100% - 44px)!important}
+@import url("./glass.css");
+/* The host toolbar is part of the repository view. */
+#desktop-app-container{position:absolute;top:65px;bottom:0;height:calc(100% - 65px)!important}
 body.platform-darwin #desktop-app-title-bar{display:none!important}
-#leoNav button{display:flex;align-items:center;gap:7px}#leoNav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-/* Keep attribution outside the repository, code, and authorization views. */
-#leoNav .yt-credit{position:absolute;right:16px;display:flex;align-items:baseline;gap:7px;color:#d4e3ef;white-space:nowrap;pointer-events:none;user-select:none;letter-spacing:.25px;font:600 13px -apple-system,"PingFang SC",sans-serif}
-#leoNav .yt-credit small{font-size:10px;font-weight:450;opacity:.79}
-#leoNav .yt-credit b{font-style:italic;font-size:14px;letter-spacing:-.2px;margin-left:-5px}
-@media(max-width:900px){#leoNav .yt-credit small{display:none}#leoNav .yt-credit{right:10px}}
-@media(max-width:760px){#leoNav{padding-right:70px;gap:1px}#leoNav button{padding:0 6px;font-size:12px}}
-@media(max-width:635px){#leoNav button svg{display:none}}
+body.platform-darwin {
+  color-scheme:light;
+  --mac-bar:light-dark(#f3f4f7,#29292c);
+  --mac-side:light-dark(#f1f3f7,#242427);
+  --mac-surface:light-dark(#fff,#323236);
+  --mac-edge:light-dark(#171a251c,#ffffff20);
+  --mac-hover:light-dark(#171a250b,#ffffff12);
+  --mac-blue:light-dark(#0066d8,#65afff);
+  --mac-raised:0 1px 3px #10182e1a,0 0 0 .5px var(--mac-edge);
+  --font-family-sans-serif:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  --text-color:light-dark(#1d1d20,#f5f5f7);
+  --text-secondary-color:light-dark(#60616b,#b5b5bf);
+  --background-color:light-dark(#fff,#1c1c1e);
+  --box-background-color:var(--mac-side);
+  --box-alt-background-color:var(--mac-bar);
+  --box-border-color:var(--mac-edge);
+  --box-border-contrast-color:light-dark(#90909988,#ffffff40);
+  --box-border-accent-color:var(--mac-blue);
+  --link-button-color:var(--mac-blue);
+  --button-border-radius:7px;
+  --button-background:#0670e4;
+  --button-hover-background:#005dcb;
+  --secondary-button-background:var(--mac-surface);
+  --secondary-button-border-color:var(--mac-edge);
+  --secondary-button-hover-background:var(--mac-hover);
+  --secondary-button-hover-border-color:var(--mac-edge);
+  --tab-bar-active-color:#0878ed;
+  --tab-bar-background-color:var(--mac-side);
+  --tab-bar-hover-background-color:var(--mac-hover);
+  --toolbar-background-color:var(--mac-bar);
+  --toolbar-border-color:var(--mac-edge);
+  --toolbar-text-color:var(--text-color);
+  --toolbar-text-secondary-color:var(--text-secondary-color);
+  --toolbar-button-background-color:transparent;
+  --toolbar-button-color:var(--text-color);
+  --toolbar-button-secondary-color:var(--text-secondary-color);
+  --toolbar-button-border-color:var(--mac-edge);
+  --toolbar-button-hover-color:var(--text-color);
+  --toolbar-button-hover-background-color:var(--mac-hover);
+  --toolbar-button-hover-border-color:var(--mac-edge);
+  --toolbar-button-focus-background-color:var(--mac-hover);
+  --toolbar-button-active-color:var(--text-color);
+  --toolbar-button-active-background-color:var(--mac-surface);
+  --toolbar-button-active-border-color:var(--mac-edge);
+}
+body.platform-darwin.theme-dark{color-scheme:dark}
+/* Let system material show through, never the covered repository. */
+html:has(body.platform-darwin),body.platform-darwin{background:transparent}
+body.library-open :is(#desktop-app-container,#leoNav){visibility:hidden}
+#leoNav{
+  position:fixed;z-index:50000;inset:0 0 auto;height:65px;display:flex;align-items:center;
+  justify-content:flex-start;padding-left:calc(var(--rail-width) + var(--toolbar-inset));-webkit-app-region:drag;isolation:isolate;
+  background:linear-gradient(95deg,light-dark(#cde5ffcc,#213752cf),transparent 46%,light-dark(#e6e2ffd0,#383149be)),light-dark(#f1f6ffdb,#242731ec);
+}
+body:has(#welcome) #desktop-app-container{inset:0;height:100%!important}
+@media(max-width:830px){#leoNav{padding-left:88px}}
+#leoNav .shortcuts{position:absolute;right:83px}
+#leoNav .shortcuts button{position:relative;font-size:12px;padding-inline:10px}
+#leoNav .shortcuts button+button:before{content:"";position:absolute;left:-1px;height:14px;width:1px;background:var(--mac-edge)}
+#leoNav .shortcuts .ready{color:var(--mac-blue)}
+#leoNav .yt-credit{position:absolute;right:15px}
+.theme-dark #leoNav .yt-credit{filter:invert(1);mix-blend-mode:screen;opacity:.44}
+@media(max-width:940px){
+  #leoNav .shortcuts button{font-size:0;gap:0;width:32px;padding:0}
+}
+@media(max-width:670px){
+  #leoNav .destinations button{font-size:12px;padding:0 8px}
+  @media(max-width:830px){#leoNav{padding-left:88px}}
+#leoNav .shortcuts{right:60px}
+  #leoNav .yt-credit{right:6px;width:48px}
+}
+/* Original Git resizing surfaces stay in place. */
+#desktop-app-toolbar {
+  background:linear-gradient(95deg,light-dark(#cde5ffcc,#213752cf),transparent 46%,light-dark(#e6e2ffd0,#383149be)),light-dark(#f1f6ffdb,#242731ec);
+  border-bottom-color:transparent;
+}
+#desktop-app-toolbar .toolbar-button>button {
+  margin:0 4px 9px;padding:2px 13px;height:auto;border:0;
+  background:var(--glass-light),var(--glass-fill);border-radius:23px;box-shadow:var(--glass-shadow);
+}
+#desktop-app-toolbar .toolbar-button>button:is(:hover,[aria-expanded=true]){background:var(--glass-well)}
+#desktop-app-toolbar .sidebar-section .toolbar-button>button{margin-left:12px}
+#desktop-app-toolbar .toolbar-button .icon,#desktop-app-toolbar .push-pull-button svg:first-child{color:var(--mac-blue)}
+#desktop-app-toolbar .toolbar-button .text .title{font-size:13px;font-weight:600}
+#desktop-app-toolbar .toolbar-button .text .description{color:var(--text-secondary-color);font-size:11px}
+#repository-sidebar{background:var(--glass-side);border-right:1px solid var(--mac-edge)}
+#repository-sidebar .tab-bar.tabs{background:var(--glass-fill);margin:12px;padding:3px;border-radius:18px;box-shadow:var(--glass-shadow)}
+#repository-sidebar .tab-bar.tabs .tab-bar-item{font-size:12px;border:0;border-radius:16px;background:transparent;color:var(--text-secondary-color)}
+#repository-sidebar .tab-bar.tabs .tab-bar-item.selected{background:light-dark(white,#545459);color:var(--text-color);box-shadow:var(--mac-raised);font-weight:600}
+#repository-sidebar :is(.filter-list,.filter-list-container,.commit-message-component,.header,.list,.panel){background-color:transparent}
+#repository-sidebar .commit-message-component{padding:12px;background:light-dark(#ffffff30,#ffffff05)}
+#repository-sidebar .commit-button{border-radius:15px}
+#repository-sidebar .text-box-component input,#repository-sidebar .description-focus-container{background-color:var(--glass-fill);border-color:var(--mac-edge)}
+#preferences .tab-bar.vertical{background:var(--glass-side)}
+#preferences .tab-bar.vertical .tab-bar-item:not(.selected):not(:hover){background:transparent}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  body:not(:has(#welcome)) #leoNav,#desktop-app-toolbar{background:var(--mac-bar)}
+}
+.changes-interstitial{background:linear-gradient(var(--mac-bar),transparent 45%)}
+.changes-interstitial .content{margin-block:auto;max-width:650px;padding-block:18px}
+.changes-interstitial .interstitial-header .text h1{font:650 26px/1.3 var(--font-family-sans-serif);letter-spacing:-.5px}
+.changes-interstitial .interstitial-header p{color:var(--text-secondary-color);font-size:13px;line-height:1.6;text-wrap:balance}
+.changes-interstitial .suggested-action-group:not(:empty){--border-radius:15px;background:var(--mac-surface);border-radius:15px;box-shadow:0 5px 18px #18294d09}
+.changes-interstitial .suggested-action{padding:20px;font-size:13px}
+#no-repositories{background:linear-gradient(var(--mac-bar),var(--background-color) 45%)}
+#no-repositories header h1{font-size:25px;font-weight:650;letter-spacing:-.55px}
+#no-repositories header p{color:var(--text-secondary-color);line-height:1.55}
+#no-repositories .content .button-group span .button-component{border-radius:9px}
+#no-repositories .no-repositories-graphic-bottom,#no-repositories .no-repositories-graphic-top{display:none}
+#desktop-app-container dialog{border-radius:16px;box-shadow:0 20px 60px #0003,0 0 0 1px var(--mac-edge)}
+#desktop-app-container dialog .dialog-header{background-color:var(--mac-bar);border-radius:16px 16px 0 0}
+#desktop-app-container dialog .dialog-header h1{font-weight:600;font-size:15px}
+#desktop-app-container dialog .dialog-footer{border-radius:0 0 16px 16px}
+#desktop-app-container dialog::backdrop{background:#10101847;backdrop-filter:blur(5px)}
+#preferences .tab-bar.vertical .tab-bar-item{border-radius:7px;margin-inline:5px}
+#desktop-app-container .foldout{border-radius:0 0 12px 12px}
+/* The original sign-in controls and legal links remain in their native flow. */
+/* The same canvas behind the titlebar removes paper edges from the original ink signature. */
+#welcome, body:has(#welcome) #leoNav {
+  background:
+    radial-gradient(ellipse at 22% 85%,light-dark(#bceaff,#103651),transparent 57%),
+    radial-gradient(ellipse at 80% 9%,light-dark(#ced6ff,#292652),transparent 54%),
+    light-dark(#f5f8ff,#16181f);
+  background-size:100vw 100vh;
+  --welcome-scale:1.1;
+}
+#welcome .welcome-right,#welcome .welcome-graphic-top,#welcome .welcome-graphic-bottom{display:none}
+#welcome .welcome-left{width:100%;height:100%;padding:76px 24px 24px;align-items:stretch}
+#welcome .welcome-content{margin:auto;max-width:518px}
+#welcome .welcome-content section{max-height:none}
+#welcome #start {
+  min-height:0;text-align:center;align-items:center;border-radius:28px;padding:34px 38px 23px;
+  background:light-dark(#ffffffcc,#292a32e6);box-shadow:inset 0 1px 0 light-dark(#fff,#ffffff20),0 15px 60px #14264918,0 0 0 .5px var(--mac-edge);
+}
+#welcome #start .start-content{margin:0;align-items:center}
+#welcome #start .start-content::before{content:"";width:84px;height:84px;background:center/contain no-repeat url(../static/logo-64x64@2x.png);margin-bottom:12px}
+#welcome .welcome-title{font-size:26px;font-weight:650;letter-spacing:-.6px;margin:0 0 10px}
+#welcome #start .welcome-text{font-size:13px;line-height:1.65;color:var(--text-secondary-color);margin:0;text-wrap:pretty}
+#welcome #start-description{max-width:365px}
+#welcome #start .welcome-main-buttons{display:grid;gap:10px;margin:24px 0 16px;width:min(100%,292px)}
+#welcome #start .welcome-main-buttons .button-component{margin:0;font-size:14px;font-weight:550;min-height:36px;border-radius:10px}
+#welcome #start .skip-action-container{margin:0;font-size:13px;line-height:1.8}
+#welcome #start .skip-button{display:inline-block;margin-top:6px;color:var(--mac-blue)}
+#welcome #start .start-footer{font-size:11px;line-height:1.5;margin-top:20px;border-top:1px solid var(--mac-edge);padding-top:12px}
+#welcome #start .start-footer p{margin:5px 0}
+@media(max-height:670px){
+  #welcome .welcome-left{padding:66px 12px 12px}
+  #welcome #start{padding-block:17px}
+  #welcome #start .start-content::before{width:60px;height:60px;margin-bottom:6px}
+  #welcome #start .welcome-main-buttons{margin:14px 0}
+}
+@media(prefers-reduced-motion:no-preference){#leoNav button{transition:background-color .15s,color .15s}}
+
+#about #hub-update{background:transparent;border:0;box-shadow:none;padding:0;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}

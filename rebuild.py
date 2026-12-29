@@ -2,7 +2,7 @@
 import subprocess
 from pathlib import Path
 root = Path(__file__).resolve().parent
-installer = root / "dist/源探安装助手.app"
+installer = root / "dist/探源Hub安装助手.app"
 if not installer.exists():
     subprocess.run(["/bin/bash", root / "installer/build.sh"], check=True)
 subprocess.run(["/bin/bash", installer / "Contents/Resources/install.sh", root / "build"], check=True)

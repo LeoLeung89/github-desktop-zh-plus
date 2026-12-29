@@ -83,23 +83,24 @@ def build(archive,lang,source,icon,v,tmp):
  dst=a/EX;r=a/'Contents/Resources';p=a/'Contents/Info.plist'
  for f in [p,r/'app',r/'app/package.json',r/'app/main.js',r/'app/renderer.js']:
   must(f.resolve()==f and f.exists(),'官方应用目录结构发生变化')
- meta=plistlib.loads(p.read_bytes());meta.update(CFBundleDisplayName='源探',CFBundleName='GitHub Desktop',CFBundleIdentifier='io.github.leoleung89.yuantan',CFBundleIconFile='Explore.icns')
+ meta=plistlib.loads(p.read_bytes());meta.update(CFBundleDisplayName='探源Hub',CFBundleName='GitHub Desktop',CFBundleIdentifier='io.github.leoleung89.yuantan',CFBundleIconFile='Explore.icns')
  must('x-github-desktop-auth' in str(meta['CFBundleURLTypes']),'登录协议发生变化')
  for k in ['CFBundleIconName']:meta.pop(k,None)
  p.write_bytes(plistlib.dumps(meta));shutil.copyfile(icon,r/'Explore.icns')
+ run('/usr/bin/sips','-s','format','png','-z','256','256',r/'Explore.icns','--out',r/'app/static/logo-64x64@2x.png')
  pkg=r/'app/package.json';data=read(pkg)
  must(data['version']==v and data['main']=='./main.js','上游入口变化')
- data.update(main='./explore/start.cjs',productName='源探');pkg.write_text(json.dumps(data,ensure_ascii=False))
+ data.update(main='./explore/start.cjs',productName='探源Hub');pkg.write_text(json.dumps(data,ensure_ascii=False))
  shutil.copytree(source,dst,ignore=shutil.ignore_patterns('__pycache__','*.pyc','dict.json','translate.cjs'))
  shutil.copyfile(lang,dst/'dict.json')
  (dst/'UPDATE-NOTICE.txt').write_text(f'GitHub Desktop {v} MIT https://github.com/desktop/desktop\nUnofficial local modification. GPL-3.0 translation data: '+DICT.format(v)+'\nSHA256 '+hashlib.sha256(lang.read_bytes()).hexdigest()+'\nSee dict-LICENSE and apply.cjs\nLocal inference via MLX Qwen2.5-1.5B-Instruct-4bit.\n')
  html=r/'app/index.html';text=html.read_text()
  must('<script defer src=renderer.js>' in text,'工作台入口已变化')
- html.write_text(text.replace('<script defer src=renderer.js>','<script defer src=explore/tabs.js></script><script defer src=renderer.js>').replace('</head>','<link href=explore/tabs.css rel=stylesheet></head>'))
+ html.write_text(text.replace('<title>GitHub Desktop</title>','<title>探源Hub</title>').replace('<script defer src=renderer.js>','<script defer src=explore/tabs.js></script><script defer src=renderer.js>').replace('</head>','<link href=explore/tabs.css rel=stylesheet></head>'))
  counts=run(NODE,'--expose-internals',dst/'apply.cjs',r/'app')
  for f in dst.iterdir():
   if f.suffix in ('.js','.cjs'):run(NODE,'--check',f)
- for f in ['start.cjs','core.cjs','preload.cjs','ui.js','index.html','ui.css','ai.py','update.py','apply.cjs','dict-LICENSE','maintenance.cjs','system-ui.js','selftest.cjs','tabs.js','tabs.css','gallery.js','icons.js','catalog.json','games.json','games.cjs','media.cjs','research.cjs','finder.cjs','browse.js','assistants.cjs','copilot-session.cjs','assistant-ui.js','hub.js','match.js','discover.cjs']:
+ for f in ['start.cjs','core.cjs','preload.cjs','ui.js','index.html','ui.css','ai.py','update.py','apply.cjs','dict-LICENSE','maintenance.cjs','system-ui.js','selftest.cjs','tabs.js','tabs.css','glass.css','leo-feibai.png','gallery.js','icons.js','catalog.json','games.json','games.cjs','media.cjs','research.cjs','finder.cjs','browse.js','assistants.cjs','copilot-session.cjs','assistant-ui.js','hub.js','match.js','discover.cjs']:
   must((dst/f).read_bytes()==(source/f).read_bytes(),'增强功能复制校验失败')
  run('/usr/bin/codesign','--force','--sign','-',a)
  verify(a);smoke(a);return a,counts
@@ -122,7 +123,7 @@ def prepare():
   a,counts=build(t/'official.zip',t/'zh',HERE,LIVE/'Contents/Resources/Explore.icns',v,t)
   if NEXT.exists():shutil.rmtree(NEXT)
   a.rename(NEXT)
-  write(msg='新版已验证，完全退出增强版后自动安装',pending=v,old=digest(LIVE),new=digest(NEXT),counts=counts)
+  write(msg='新版已验证，完全退出探源Hub后自动安装',pending=v,old=digest(LIVE),new=digest(NEXT),counts=counts)
 def swap(a,b):
  libc=ctypes.CDLL(None,use_errno=True)
  r=libc.renamex_np(os.fsencode(a),os.fsencode(b),2)

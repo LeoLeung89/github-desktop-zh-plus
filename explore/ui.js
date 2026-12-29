@@ -1,5 +1,5 @@
 'use strict'
-const $=s=>document.querySelector(s),call=window.desk.call,rows=$('#rows'),dlg=$('dialog'),detail=$('#detail'),names={system:'增强版更新',explore:'探索开源',trend:'热门榜',search:'全站搜索',need:'AI 找项目',stars:'我的收藏',clones:'已克隆项目',downloads:'下载管理',updates:'更新提醒',help:'使用说明与设置'}
+const $=s=>document.querySelector(s),call=window.desk.call,rows=$('#rows'),dlg=$('dialog'),detail=$('#detail'),names={system:'探源Hub 更新',explore:'探索开源',trend:'热门榜',search:'全站搜索',need:'AI 找项目',stars:'我的收藏',clones:'已克隆项目',downloads:'下载管理',updates:'更新提醒',help:'使用说明与设置'}
 let detailTurn,db,view='explore',page=1,turn=0,last=[],timer,request=0,modelCache=new Map()
 function node(t,text,cl,parent){let el=document.createElement(t);if(text!=null)el.textContent=text;if(cl)el.className=cl;if(parent)parent.append(el);return el}
 function toast(msg){const el=$('#toast');(dlg.open?dlg:document.body).append(el);el.hidden=false;el.textContent=msg;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,4800)}
@@ -43,6 +43,10 @@ async function render(force=false){
  let t=++turn;const search=['search','trend'].includes(view)
  $('#crumb').textContent=names[view];setFilters();covers.disconnect();rows.className=''
  document.querySelectorAll('[data-nav]').forEach(e=>e.classList.toggle('on',e.dataset.nav===view))
+ for(const button of document.querySelectorAll('aside button')){
+  if(button.classList.contains('on'))button.setAttribute('aria-current','page')
+  else button.removeAttribute('aria-current')
+ }
  $('#title').textContent=names[view];$('#subtitle').textContent='';rows.replaceChildren();$('#paging').replaceChildren();$('main').scrollTop=0
  if(view==='explore')return topic==='esp'?espList():showCategory(t)
  if(view==='need')return showNeed()
@@ -66,7 +70,7 @@ async function render(force=false){
  let a=panel();node('h3',f.id+'　'+(f.tag||''),'',a);node('p',f.path,'',a);node('small',date(f.date)+(f.tag?(f.verified?'　已核对发布者提供的 SHA-256':'　已核对大小，发布页未提供 SHA-256'):' '),'',a)
  const b=node('div',null,'actions',a);btn(b,'访达中显示',()=>call('reveal',f));if(!f.tag)btn(b,'用工作台打开',()=>call('manage',f),'primary')
  }
- empty(view==='downloads'?'下载的安装包会列在这里。':'从项目详情克隆的源代码会列在这里。已有仓库请打开左上角的「项目工作台」。')
+ empty(view==='downloads'?'下载的安装包会列在这里。':'从项目详情克隆的源代码会列在这里。已有仓库请打开顶部的「本机仓库与同步」。')
  }
  if(view==='updates'){
  $('#subtitle').textContent='跟踪已收藏项目的正式发布版。运行期间每 6 小时检查一次，关闭窗口后仍可检查，退出应用后暂停。'
@@ -79,7 +83,7 @@ async function render(force=false){
  }
  if(view==='system')return systemPanel()
  if(view==='help'){
- const a=panel();for(let [h,p] of [['找项目','顶部「搜索」按关键词或仓库地址查全站。「AI 找项目」用 Copilot 拆解需求并对 GitHub 返回的真实项目排序。建议写清设备、用途、限制和是否需要成品。AI 推荐依据仓库简介及部分项目的说明和发布附件，需要进一步核实兼容性和许可。'],['Mac 游戏','在发现页选择「Mac 游戏」，可按玩法、模拟器或 AI 辅助筛选。点「收录标准」了解入选条件。点标题核对 Apple 芯片版本和系统要求。仅匹配已知的 ARM64 或 Mac 通用安装包，未识别的新文件不会自动列为可下载。游戏不随应用安装。'],['发现与热门','分类内可筛选和继续加载。热门页展示 GitHub Trending 今日、本周、本月原始顺序及新增星数，缓存半小时。新项目榜另按创建时间和累计星标筛选。'],['问 Copilot','在卡片、详情或对比页点「问 Copilot」。快速问答查看项目说明节选和最新发布。深度分析按问题选择默认分支源码与文档，参考近期反馈。资料覆盖有限，不能代替编译或实测。两种模式可接着追问。'],['二次开发','在项目或问答里点「二次开发」，填入目标并预览。复制后粘贴给 Codex 或 WorkBuddy。包含仓库和发布页链接、同一组项目在本次运行中的问答与资料链接。不会启动外部助手、调用接口或自动发送。退出前请复制要保留的对话。'],['自动发现','启动时和运行中每 6 小时联网刷新 ESP32，断网保留旧推荐。人工精选固定保留。物料、芯片、分类和固件匹配来自文字或文件名，可能误判。分数只衡量资料是否齐备，独立固件得 30 分，只有压缩包得 15 分。'],['找开发板项目','进入发现，先选用途和芯片。精选项目只列出已整理的芯片，更多型号请查项目说明。点击图片可放大，方向键切换。全站配图来自公开项目说明，可能包含示意图。加载时会连接图片来源并在本机缓存。'],['想直接用软件','搜索用途 → 点击项目标题 → 核对作者、系统和芯片 → 保存安装包。按文件名初筛，架构未注明的包需自行核对。应用不会替你安装或运行文件。'],['想修改开源软件','克隆会复制项目源码，默认放在个人目录 Projects/GitHub。克隆后到「已克隆项目」打开工作台。源代码通常需要编译，不能直接当成安装包使用。'],['想管理自己的项目','点顶部「本机仓库与同步」回到仓库列表。提交保存到本机，推送才会上传。网页登录后允许浏览器打开增强版即可返回。'],['中文与隐私','中文关键词由词表和可选的本机 Qwen2.5 1.5B 处理，查询会发往 GitHub。通过 GitHub 接口读取公开仓库，不上传本地项目。模型只读项目资料，不执行其中的命令。AI 结果可能有误，请以原文为准。'],['更新与版本','此版本为非官方本地签名版本。请到左侧「增强版更新」检查版本与网络。收藏提醒只跟踪项目正式发布。翻译词典来自 lldwb/github-desktop-zh-cn，许可证保存在应用资源内。']]){node('h3',h,'',a);node('p',p,'',a)}
+ const a=panel();for(let [h,p] of [['找项目','顶部「搜索」按关键词或仓库地址查全站。「AI 找项目」用 Copilot 拆解需求并对 GitHub 返回的真实项目排序。建议写清设备、用途、限制和是否需要成品。AI 推荐依据仓库简介及部分项目的说明和发布附件，需要进一步核实兼容性和许可。'],['Mac 游戏','在左侧选择「Mac 游戏」，可按玩法、模拟器或 AI 辅助筛选。点「收录标准」了解入选条件。点标题核对 Apple 芯片版本和系统要求。仅匹配已知的 ARM64 或 Mac 通用安装包，未识别的新文件不会自动列为可下载。游戏不随应用安装。'],['探索与热门','分类内可筛选和继续加载。「热门榜」展示 GitHub Trending 今日、本周、本月原始顺序及新增星数，缓存半小时。新项目榜另按创建时间和累计星标筛选。'],['问 Copilot','在卡片、详情或对比页点「问 Copilot」。快速问答查看项目说明节选和最新发布。深度分析按问题选择默认分支源码与文档，参考近期反馈。资料覆盖有限，不能代替编译或实测。两种模式可接着追问。'],['二次开发','在项目或问答里点「二次开发」，填入目标并预览。复制后粘贴给 Codex 或 WorkBuddy。包含仓库和发布页链接、同一组项目在本次运行中的问答与资料链接。不会启动外部助手、调用接口或自动发送。退出前请复制要保留的对话。'],['自动发现','启动时和运行中每 6 小时联网刷新 ESP32，断网保留旧推荐。人工精选固定保留。物料、芯片、分类和固件匹配来自文字或文件名，可能误判。分数只衡量资料是否齐备，独立固件得 30 分，只有压缩包得 15 分。'],['找开发板项目','进入「ESP32 专题」，先选用途和芯片。精选项目只列出已整理的芯片，更多型号请查项目说明。点击图片可放大，方向键切换。全站配图来自公开项目说明，可能包含示意图。加载时会连接图片来源并在本机缓存。'],['想直接用软件','搜索用途 → 点击项目标题 → 核对作者、系统和芯片 → 保存安装包。按文件名初筛，架构未注明的包需自行核对。应用不会替你安装或运行文件。'],['想修改开源软件','克隆会复制项目源码，默认放在个人目录 Projects/GitHub。克隆后到「已克隆项目」打开工作台。源代码通常需要编译，不能直接当成安装包使用。'],['想管理自己的项目','点顶部「本机仓库与同步」回到仓库列表。提交保存到本机，推送才会上传。网页登录后允许浏览器打开增强版即可返回。'],['中文与隐私','中文关键词由词表和可选的本机 Qwen2.5 1.5B 处理，查询会发往 GitHub。通过 GitHub 接口读取公开仓库，不上传本地项目。模型只读项目资料，不执行其中的命令。AI 结果可能有误，请以原文为准。'],['更新与版本','此版本为非官方本地签名版本。请到左侧「探源Hub 更新」检查版本与网络。收藏提醒只跟踪项目正式发布。翻译词典来自 lldwb/github-desktop-zh-cn，许可证保存在应用资源内。']]){node('h3',h,'',a);node('p',p,'',a)}
  btn(a,db.notify?'关闭收藏自动检查与通知':'开启收藏自动检查与通知',async()=>{await call('notify',{on:!db.notify});db=await call('state');render()})
  btn(a,'官方版本记录',()=>call('notes'))
  }
@@ -157,12 +161,22 @@ async function openRepo(r){
 $('#close').onclick=()=>dlg.close();dlg.onclose=()=>{request++;$('#toast').hidden=true;document.body.append($('#toast'));if(detailTurn!==turn)return;if(['stars','updates'].includes(view))render();else localizeList(listSession)}
 window.desk.listen((k,v)=>{ if(k==='finding'){findMessage=v;if(view==='need'&&$('#findStatus'))$('#findStatus').textContent=v;return}
  if(k==='feed'){if(!db)return;db.feed=v;changeFeed();if(!v.busy&&topic==='esp'&&view==='explore'){const pos=$('main').scrollTop;render();$('main').scrollTop=pos}return}
- if(k==='page'){if($('#deskPanel').open)$('#deskPanel').close();if($('#light').open)$('#light').close();if(dlg.open)dlg.close();switchPage(v);return}if(k==='maintenance'){if(view==='system')render();return}if(k==='progress')toast(v);else{Object.assign(db,v);status()}})
+ if(k==='page'){if($('#deskPanel').open)$('#deskPanel').close();if($('#light').open)$('#light').close();if(dlg.open)dlg.close();switchPage(v);return}if(k==='maintenance'){$('[data-nav=system]').classList.toggle('ready',!!v.pending);if(view==='system')render();return}if(k==='progress')toast(v);else{Object.assign(db,v);status()}})
 var viewStarted=false;function nav(v){viewStarted=true;view=v;page=1;if(db)render()}
 function switchPage(v){$('#query').value='';section='全部';resetFilters();if(v==='trend')period='daily';if(v==='explore'){topic='esp';group='全部';board='';mode='推荐';$('#chip').value=''}nav(v)}
 initTopics();setupHub()
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>switchPage(b.dataset.nav))
 $('#work').onclick=()=>call('desktop')
+$('#exploreHome').onclick=()=>switchPage('explore')
+const sideToggle=$('#sideToggle')
+sideToggle.onclick=()=>{
+ const compact=document.body.classList.toggle('compact')
+ sideToggle.setAttribute('aria-expanded',String(!compact))
+ sideToggle.title=compact?'展开侧边栏':'收起侧边栏'
+}
+for(const item of document.querySelectorAll('aside button:not(#sideToggle)'))item.title=item.textContent.trim()
+const pane=$('main')
+pane.addEventListener('scroll',()=>pane.classList.toggle('scrolled',pane.scrollTop>1),{passive:true})
 $('form').onsubmit=e=>{e.preventDefault();plainSearch($('#query').value)}
 $('#aiSearch').onclick=()=>needPanel($('#query').value)
 $('#lastFind').onclick=()=>{$('#query').value=needText;nav('need')}

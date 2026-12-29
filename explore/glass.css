@@ -1,0 +1,54 @@
+/* Shared by the two renderers. The backdrop lives on navigation, not cards. */
+body {
+  --rail-width:clamp(168px,16.6vw,222px);
+  --toolbar-inset:clamp(20px,2.5vw,40px);
+  --glass-ink:light-dark(#1d2534,#f7f9ff);
+  --glass-accent:light-dark(#005fc5,#88c7ff);
+  --glass-line:light-dark(#38456228,#06091d63);
+  --glass-fill:light-dark(#f6faff8c,#363940b8);
+  --glass-rim:light-dark(#ffffffed,#ffffff4a);
+  --glass-well:light-dark(#ffffffb8,#ffffff21);
+  --glass-light:linear-gradient(154deg,light-dark(#ffffff90,#ffffff0e),transparent 52%,light-dark(#ffffff42,#ffffff08));
+  --glass-shadow:inset 0 1px 0 var(--glass-rim),inset 0 -1px 1px light-dark(#ffffffad,#ffffff13),
+    inset 1px 0 1px light-dark(#ffffffc2,#ffffff1f),0 0 0 .5px var(--glass-line),0 2px 5px #121f3610,0 5px 16px #162f5210;
+  --glass-side:radial-gradient(ellipse 150% 48% at 5% 10%,light-dark(#b8ddff95,#174a7c69),transparent),
+    radial-gradient(ellipse 120% 45% at 94% 65%,light-dark(#d6cbff8c,#51407566),transparent),
+    linear-gradient(165deg,light-dark(#f7faffcc,#232636db),light-dark(#cfe9fbb8,#192e3ad6));
+}
+.glass {
+  display:flex;align-items:center;flex:none;gap:2px;padding:4px;
+  background:var(--glass-light),var(--glass-fill);color:var(--glass-ink);
+  backdrop-filter:blur(20px) saturate(165%);border-radius:30px;box-shadow:var(--glass-shadow);
+  -webkit-app-region:no-drag;
+}
+.glass button {
+  display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  font:500 13px/1 -apple-system,"PingFang SC",sans-serif;height:32px;padding:0 11px;
+  border:0;border-radius:22px;background:none;color:inherit;cursor:default;-webkit-app-region:no-drag;
+}
+.glass button:hover{background:light-dark(#1622390c,#ffffff14)}
+.glass button:active{background:light-dark(#18253c1b,#ffffff22);transform:scale(.965)}
+.glass button:focus-visible{outline:3px solid #1688ff95;outline-offset:1px}
+.glass button.selected{
+  background:linear-gradient(162deg,light-dark(#ffffffdc,#ffffff24),transparent),light-dark(#c4e2ffdc,#145696);
+  color:light-dark(#0056b4,#fff);font-weight:600;
+  box-shadow:inset 0 1px 1px var(--glass-rim),inset 0 -1px 2px #0373bd14,0 1px 4px #16284120,0 0 0 .5px #407eab24
+}
+.glass svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.yt-credit{
+  display:block;width:54px;height:36px;object-fit:contain;mix-blend-mode:multiply;
+  opacity:.34;pointer-events:none;user-select:none;flex:none;
+}
+button.ready::after{content:"";position:absolute;width:7px;height:7px;right:3px;top:3px;background:#ff453a;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+  .glass button{transition:transform 150ms ease,box-shadow 180ms ease}
+  .glass button:active svg{transform:scale(.96)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  body{--glass-fill:light-dark(#f6f8fc,#33353c);--glass-side:light-dark(#e9eff8,#242632);--glass-line:light-dark(#3b475b66,#ffffff5c)}
+  .glass{backdrop-filter:none}
+}
+@media(max-width:1130px){
+  .glass.destinations button{font-size:12px;padding-inline:8px;gap:4px}
+}
+@media(max-width:1090px){body{--toolbar-inset:19px}}

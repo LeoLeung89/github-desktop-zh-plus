@@ -15,12 +15,11 @@ function filters(){return {lang:$('#lang').value,stars:Number($('#stars').value)
 function setFilters(){
  const discovery=view==='explore',esp=discovery&&topic==='esp',category=discovery&&!esp,newest=view==='trend'&&period==='new'
  $('#hub').hidden=$('#feedTime').hidden=!esp
- $('#topics').hidden=!discovery
  $('#filters').hidden=category&&topic==='games'||!discovery&&!newest&&view!=='search'
  $('#quick').hidden=$('#chip').hidden=!esp
  $('#days').hidden=!newest;$('#sort').hidden=esp||newest
  $('#stars').hidden=$('#lang').hidden=esp
- for(const b of $('#topics').children)b.classList.toggle('on',topic===b.dataset.topic)
+ for(const b of $('#topics').children)b.classList.toggle('on',discovery&&topic===b.dataset.topic)
  for(const b of $('#quick').children)b.classList.toggle('on',group===b.textContent)
  const bar=$('#browse');bar.replaceChildren();bar.hidden=!(category||['trend','search','need'].includes(view))
  if(category&&topic==='games'){

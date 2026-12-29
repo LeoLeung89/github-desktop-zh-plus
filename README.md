@@ -1,20 +1,47 @@
-<img src="branding/preview.png" width="92" alt="源探朱砂印">
+<img src="branding/Yuantan-glass.png" width="88" alt="探源Hub">
 
-# 源探 · Apple 芯片 Mac 测试版
+# 探源Hub
 
-一个窗口挑选开源项目、克隆源码、核对改动、管理版本。基于 GitHub Desktop 的非官方本机增强工具，与 GitHub 无隶属关系。
+**在 Mac 上发现开源项目，把代码拉回本机，改完直接提交、推送。**
 
-## 安装
+基于 GitHub Desktop 的非官方中文增强版。顶部切换「探索开源」和「本机仓库与同步」，从看项目到管理版本都在一个窗口里完成。
 
-[查看测试版下载](https://github.com/LeoLeung89/github-desktop-zh-plus/releases) · [安装与首次打开](INSTALL.md)
+**[下载 Mac 安装助手 · 0.1.2 测试版](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.2/TanyuanHub-0.1.2-arm64-test.zip)**　·　[安装说明](INSTALL.md)　·　[发行记录与校验文件](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/tag/v0.1.2)
 
-支持 Apple 芯片 Mac，macOS 13 及以上。请在发行页选择带有 arm64-test 的 ZIP。首次安装联网下载约 556 MB，请预留 5 GB 空间。
+适用 Apple 芯片 Mac（macOS 13 及以上）。解压 ZIP，打开「探源Hub安装助手」，选择「安装到我的应用程序」。首次安装需从 GitHub 下载约 556 MB，请预留 5 GB 空间。
 
-测试版免费开源，采用本地签名，未使用 Apple Developer ID 签名或 Apple 公证。首次打开可能被 macOS 拦截，请先阅读安装说明。
+> 安装助手和生成的应用使用本地签名，未经 Apple 公证。首次打开可能被 macOS 拦截，请先看[首次打开说明](INSTALL.md#如果-mac-提示无法验证开发者)。下载时请选择上方安装助手，GitHub 自动生成的 Source code 是源码。
 
-## 能做什么
+## 先找项目，再看能不能用
 
-- **本机仓库与同步**　查看改动、提交、切换分支、获取和拉取远端更新、推送提交。
+按用途浏览 ESP32、Mac 应用、游戏和模拟器，也可以直接搜仓库或看 GitHub 热门榜。以小智 AI 为例，点进卡片就能核对项目说明和发布文件，判断该下载固件还是克隆源码。
+
+![在探索开源中按用途和芯片筛选 ESP32 项目](screenshots/catalog.png)
+
+## 把改动看清楚，再同步
+
+在「本机仓库与同步」里查看逐行差异，选中要提交的改动，写一句说明，提交到本机。想让别人看到时，再发布仓库或推送到 GitHub。
+
+![示例仓库中 README 的新增内容和本机提交按钮](screenshots/repository.png)
+
+## 带着项目资料继续开发
+
+用 Copilot 快速问答或深度分析。选择「二次开发」，预览并复制项目地址、开发目标和已有问答，交给 Codex 或 WorkBuddy。你决定何时复制和执行。
+
+![小智 AI 项目的二次开发提示词预览](screenshots/develop.png)
+
+<details>
+<summary>查看浅色登录页</summary>
+
+![探源Hub 登录页](screenshots/welcome.png)
+
+</details>
+
+普通搜索和仓库管理无需本机模型。Copilot 需单独授权并可能消耗额度，问题和项目资料会发送给 Copilot。退出会清空本次问答。本机 AI 可选，需另配环境和模型。截图中的项目内容来自对应开源项目，推荐和可下载文件会随时间变化。
+
+<details>
+<summary>更多功能与使用边界</summary>
+
 - **Mac 游戏**　为 Apple 芯片 Mac 精选开源游戏和模拟器，不设最低星数。仅给作者明确说明使用 AI 参与开发的游戏加上「AI 辅助」标签。模拟器不含游戏和固件。按类型浏览作者截图、阅读中文说明、核对最新正式发布的 ARM64 或通用包。下载由用户选择，游戏不会随增强版安装。与 Copilot 讨论游戏和复制开发任务时会自动带上目标平台。
 - **ESP32 专题**　按语音音频、相机视觉、屏幕交互、智能家居和芯片筛选。区分预编译固件、开发库和示例，具体兼容性请核对板型和项目文档。
 - **自动推荐**　每次启动后后台从 GitHub 更新 ESP32，运行期间每 6 小时刷新。支持按开发板、芯片和用途找项目，网络不通先看缓存或人工精选。
@@ -28,9 +55,11 @@
 - **热门榜**　[GitHub Trending](https://github.com/trending) 日榜、周榜、月榜保留官网顺序。「新项目榜」另按仓库创建时间和累计星数筛选。
 - **我的收藏**　在本机保存项目并跟踪正式发布版本。
 - **本机 AI**　借助 MLX 和 Qwen2.5 生成中文简介、翻译 README 和分析项目。请核对原文后再执行安装操作。
-- **增强版更新**　检查官方稳定版本、匹配同版词典、合并本地增强模块并进行隔离启动测试。
+- **探源Hub 更新**　检查官方稳定版本、匹配同版词典、合并本地增强模块并进行隔离启动测试。
 
 Copilot 收到公开项目资料、问题及近期上下文。可能消耗账号额度，请勿输入隐私。退出应用清空本次问答，如需保留请先复制。交接包含同一组项目本次运行的全部问答与来源链接。本机路径默认不附上。
+
+</details>
 
 ## 从哪里开始
 
@@ -49,7 +78,7 @@ Copilot 收到公开项目资料、问题及近期上下文。可能消耗账号
 
 ## 许可证与来源
 
-源探原创代码、安装助手和自有图标采用 [GPL-3.0-only](LICENSE)。分发时请保留许可、署名和修改说明，并按协议提供对应源码。第三方组件沿用各自条款。
+探源Hub原创代码、安装助手和自有图标采用 [GPL-3.0-only](LICENSE)。分发时请保留许可、署名和修改说明，并按协议提供对应源码。第三方组件沿用各自条款。
 
 - [上游桌面应用源码](https://github.com/desktop/desktop)使用 [MIT](explore/desktop-MIT.txt)。官方二进制由使用者直接从 GitHub 获取，另受[应用条款](https://docs.github.com/en/site-policy/github-terms/github-open-source-applications-terms-and-conditions)约束。
 - [中文词典](https://github.com/lldwb/github-desktop-zh-cn)保留 [GPL 第三版许可](explore/dict-LICENSE)及[来源与摘要](explore/NOTICE.txt)。

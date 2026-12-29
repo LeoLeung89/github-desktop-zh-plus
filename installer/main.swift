@@ -4,7 +4,7 @@ app.setActivationPolicy(.regular)
 let fm = FileManager.default
 let resources = Bundle.main.resourceURL!
 let intro = NSAlert()
-intro.messageText = "安装源探 · Apple 芯片 Mac"
+intro.messageText = "安装探源Hub · Apple 芯片 Mac"
 intro.informativeText = """
 在本机下载并验证 GitHub Desktop 4.0.1，再生成独立的中文增强版。下载约 556 MB，请预留 5 GB。不会覆盖现有应用。
 
@@ -26,9 +26,9 @@ case .alertSecondButtonReturn:
  folder = url
 default: exit(0)
 }
-let target = folder.appendingPathComponent("源探.app")
+let target = folder.appendingPathComponent("探源Hub.app")
 let window = NSWindow(contentRect:NSRect(x:0,y:0,width:500,height:146),styleMask:[.titled],backing:.buffered,defer:false)
-window.title = "源探安装助手"
+window.title = "探源Hub安装助手"
 let label = NSTextField(labelWithString:"正在准备安装…")
 label.frame = NSRect(x:25,y:86,width:450,height:26)
 let progress = NSProgressIndicator(frame:NSRect(x:25,y:59,width:450,height:18))
@@ -48,7 +48,7 @@ task.standardError=pipe
 func finish(_ ok:Bool,_ text:String){
  window.orderOut(nil)
  let result=NSAlert()
- result.messageText=ok ? "源探安装完成" : "安装未完成"
+ result.messageText=ok ? "探源Hub安装完成" : "安装未完成"
  result.informativeText=ok ? target.path : String(text.suffix(480))
  result.addButton(withTitle:ok ? "在访达中显示" : "关闭")
  if ok {result.addButton(withTitle:"完成")}

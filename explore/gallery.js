@@ -2,7 +2,7 @@ let topic='esp',group='全部',picTurn=0
 const topics={esp:'ESP32 专题',mac:'Mac 应用',games:'Mac 游戏',ai:'AI 工具',house:'智能家居',camera:'影像工具'}
 const groups={'全部':'','语音音频':'audio','相机视觉':'camera','屏幕交互':'display','智能家居':'home-assistant','运动控制':'robot','传感监测':'sensor','综合开发':'development'}
 function initTopics(){
- for(const b of document.querySelectorAll('aside button'))b.prepend(glyph(b.dataset.nav||b.dataset.icon))
+ for(const b of document.querySelectorAll('aside button,header [data-icon]'))b.prepend(glyph(b.dataset.nav||b.dataset.icon))
  for(const [k,v] of Object.entries(topics)){
   const b=btn($('#topics'),v,()=>{topic=k;section='全部';resetFilters();$('#query').value='';nav('explore')})
   b.dataset.topic=k;b.prepend(glyph(k))

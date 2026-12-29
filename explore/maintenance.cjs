@@ -6,7 +6,7 @@ const launch=mode=>spawn('/usr/bin/python3',['-I','-B',script,mode],{stdio:'igno
 exports.attach=(db,save,send)=>{
  const available=fs.existsSync('/Library/Developer/CommandLineTools/usr/bin/git')||fs.existsSync('/Applications/Xcode.app/Contents/Developer/usr/bin/git')
  let running=false,rollback=false
- function status(){if(!available)return {version:app.getVersion(),manual:true,msg:'自动构建需要 Apple 命令行工具。可从源探发布页获取新的安装助手。'};return {...info(),enabled:db.autoUpdate!==false,running,version:app.getVersion()}}
+ function status(){if(!available)return {version:app.getVersion(),manual:true,msg:'自动构建需要 Apple 命令行工具。可从探源Hub发布页获取新的安装助手。'};return {...info(),enabled:db.autoUpdate!==false,running,version:app.getVersion()}}
  function check(force=false){
  const s=status()
  if(!available||running||s.pending||(!force&&(!s.enabled||Date.now()-(s.checked||0)<43200000)))return status()

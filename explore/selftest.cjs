@@ -23,6 +23,27 @@ exports.run=async(host,get)=>{
  console.log('REPO_OK',t.slice(0,350))
  }else{
  await wait(h,x=>x.includes('跳过这一步')&&x.includes('登录 GitHub.com')&&x.includes('本机仓库与同步'))
+ // Exercise the actual renderer and macOS theme notifications in the isolated profile.
+ if(mode==='work'){
+  const {nativeTheme}=require('electron')
+  const original=nativeTheme.themeSource
+  try{
+   for(const theme of ['light','dark']){
+    nativeTheme.themeSource=theme
+    let matched=false
+    for(let j=0;j<30&&!matched;j++){
+     await sleep(100)
+     matched=await js(`document.body.classList.contains('theme-${theme}') && getComputedStyle(document.body).colorScheme==='${theme}'`)
+    }
+    if(!matched)throw Error('登录页未同步外观 '+theme)
+   }
+   console.log('APPEARANCE_OK')
+  }finally{nativeTheme.themeSource=original}
+ }
+ const menu=require('electron').Menu.getApplicationMenu()
+ const title=await js('document.querySelector("#start .welcome-title")?.textContent')
+ if(app.getName()!=='探源Hub'||title!=='欢迎使用 探源Hub'||await js('document.title')!=='探源Hub'||menu?.getMenuItemById('about')?.label!=='关于 探源Hub')throw Error('产品名称检查失败 '+JSON.stringify([app.getName(),title,await js('document.title'),menu?.getMenuItemById('about')?.label]))
+ console.log('BRAND_OK')
  console.log('WORK_OK')
  }
  if(mode!=='work'){

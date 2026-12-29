@@ -16,7 +16,7 @@ async function api(p,ttl=240000){
  catch(first){
  if(/限流|404/.test(first.message))throw first
  await new Promise(resolve=>setTimeout(resolve,1100))
- try{x=await request(fetch)}catch{throw Error('连接 GitHub 失败，请到「增强版更新」检测网络')}
+ try{x=await request(fetch)}catch{throw Error('连接 GitHub 失败，请到「探源Hub 更新」检测网络')}
  }
  }
  if(cache.size>180)cache.clear()

@@ -4,11 +4,19 @@ const feed=require('./discover.cjs'),match=require('./match.js')
 const ai=require('./assistants.cjs')
 const smoke=process.env.LEO_ZH_CHECK
 if(smoke)require('./selftest.cjs')
-app.setName('源探')
+app.setName('探源Hub')
 if(!smoke)app.setPath('userData',path.join(app.getPath('appData'),'Yuantan'))
 const {WebContentsView}=require('electron')
 let host
-app.on('browser-window-created',(_,w)=>{if(!host)host=w})
+app.on('browser-window-created',(_,w)=>{
+ if(host)return
+ host=w
+ // Let the system supply the backing material under the translucent chrome.
+ if(process.platform==='darwin'&&typeof w.setVibrancy==='function'){
+  w.setVibrancy('sidebar')
+  w.setBackgroundColor('#00000000')
+ }
+})
 require('../main.js')
 boot()
 function boot(){
@@ -18,7 +26,7 @@ let db={stars:[],downloads:[],clones:[],notify:true};if(fs.existsSync(file))Obje
 const save=()=>{fs.writeFileSync(file+'.tmp',JSON.stringify(db),{mode:0o600});fs.renameSync(file+'.tmp',file);send('state',db)}
 let visible=false,page='explore',loaded=false
 function send(k,v){if(k==='maintenance'&&v.pending)host?.webContents.send('leo-ready');if(win&&!win.webContents.isDestroyed())win.webContents.send('news',k,v)}
-function bounds(){if(win&&visible){const [width,height]=host.getContentSize();win.setBounds({x:0,y:44,width,height:Math.max(1,height-44)})}}
+function bounds(){if(win&&visible){const [width,height]=host.getContentSize();win.setBounds({x:0,y:0,width,height})}}
 function desktop(p){
  if(visible){host.contentView.removeChildView(win);visible=false}
  host.webContents.send('leo-active','home');host.webContents.focus()
@@ -30,9 +38,10 @@ function tab(id){
  page=id
  if(!win){
  win=new WebContentsView({webPreferences:{preload:path.join(__dirname,'preload.cjs'),partition:'leo-explore',sandbox:true,contextIsolation:true,nodeIntegration:false}})
+ win.setBackgroundColor('#00000000')
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
  win.webContents.on('will-navigate',e=>e.preventDefault())
- win.webContents.on('did-finish-load',()=>{loaded=true;send('page',page)})
+ win.webContents.on('did-finish-load',()=>{loaded=true;send('page',page);maintenance({action:'status'}).then(s=>send('maintenance',s)).catch(()=>{})})
  win.webContents.loadFile(path.join(__dirname,'index.html'))
  }
  if(!visible){host.contentView.addChildView(win);visible=true}

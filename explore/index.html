@@ -1,18 +1,34 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>探索开源</title><link rel="stylesheet" href="ui.css"><script defer src="icons.js"></script><script defer src="system-ui.js"></script><script defer src="match.js"></script><script defer src="assistant-ui.js"></script><script defer src="hub.js"></script><script defer src="gallery.js"></script><script defer src="browse.js"></script><script defer src="ui.js"></script></head>
-<body><aside>
-<button id="work" data-icon="home">本机仓库</button><hr>
-<button data-nav="explore">发现</button><button data-nav="trend">热门</button><button data-nav="stars">收藏</button>
-<button data-nav="downloads">下载</button><button data-nav="clones">源码</button><button data-nav="updates">提醒<span id="badge"></span></button>
-<div class="spacer"></div><button data-nav="system">更新</button><button data-nav="help">使用说明</button>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>探源Hub · 探索开源</title><link rel="stylesheet" href="ui.css"><script defer src="icons.js"></script><script defer src="system-ui.js"></script><script defer src="match.js"></script><script defer src="assistant-ui.js"></script><script defer src="hub.js"></script><script defer src="gallery.js"></script><script defer src="browse.js"></script><script defer src="ui.js"></script></head>
+<body>
+<aside aria-label="资料库与探索">
+  <div class="sideTop"><button id="sideToggle" data-icon="sidebar" aria-label="切换侧边栏" title="收起侧边栏" aria-expanded="true" aria-controls="sideList"></button></div>
+  <div id="sideList">
+  <h2>探索</h2>
+  <button data-nav="trend">热门榜</button>
+  <nav id="topics" aria-label="开源专题"></nav>
+  <h2>资料库</h2>
+  <button data-nav="stars">我的收藏</button>
+  <button data-nav="downloads">下载管理</button>
+  <button data-nav="clones">已克隆项目</button>
+  <button data-nav="updates">更新提醒<span id="badge"></span></button>
+  <div class="spacer"></div>
+  <button data-nav="system">探源Hub 更新</button>
+  <button data-nav="help">使用说明</button>
+  </div>
+  <img class="yt-credit" src="leo-feibai.png" alt="中文增强版作者 梁粤Leo" draggable="false">
 </aside>
-<main><header><h1 id="crumb">探索开源</h1><form><input type="search" id="query" aria-label="GitHub 全站搜索" maxlength="600" placeholder="输入关键词、项目链接或一句需求"><kbd>⌘ K</kbd><button type="submit">搜索</button><button class="primary" type="button" id="aiSearch" title="用 Copilot 按需求找开源项目">AI 找项目</button></form><div id="tools"><button hidden id="lastFind">上次搜索</button></div><small id="arch"></small></header>
-<article><nav id="topics"></nav>
+<main><header>
+<nav class="destinations glass" aria-label="应用导航">
+  <button id="work" data-icon="home" title="本机仓库与同步">本机仓库与同步</button>
+  <button id="exploreHome" data-icon="explore" class="selected" aria-pressed="true" title="回到探索首页">探索开源</button>
+</nav><h1 id="crumb">探索开源</h1><form class="glass" role="search"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.9"/><path d="M16 16l5 5"/></svg><input type="search" id="query" aria-label="GitHub 全站搜索" maxlength="600" placeholder="搜索项目或描述需求"><kbd>⌘ K</kbd><button type="submit">搜索</button><button class="primary" type="button" id="aiSearch" title="用 Copilot 按需求找开源项目">AI 找项目</button></form><div id="tools" class="glass"><button hidden id="lastFind">上次搜索</button></div><small id="arch"></small></header>
+<article><div class="line"><h2 id="title"></h2><span id="subtitle"></span></div>
 <div class="actions" id="browse" hidden></div><div id="hub" hidden></div><section id="filters"><div id="quick"></div><select id="chip" aria-label="芯片"><option value="">全部芯片</option></select>
 <select id="lang" aria-label="编程语言"><option value="">全部语言</option><option>Swift</option><option>Python</option><option>JavaScript</option><option>TypeScript</option><option>Rust</option><option>Go</option><option>C++</option><option>Java</option></select>
 <select id="stars" aria-label="星标"><option value="0">不限星标</option><option value="100">100 星以上</option><option value="1000">1,000 星以上</option><option value="10000">1 万星以上</option></select>
 <select id="sort" aria-label="排序"><option value="stars">星标最多</option><option value="updated">最近更新</option><option value="forks">复刻最多</option></select>
 <select id="days" aria-label="日期"><option value="7">近 7 天创建</option><option value="30">近 30 天创建</option><option value="90">近 90 天创建</option></select>
-</section><small id="feedTime" hidden></small><div class="line"><h2 id="title"></h2><span id="subtitle"></span></div><div id="rows"></div><div id="paging"></div></article></main>
+</section><small id="feedTime" hidden></small><div id="rows"></div><div id="paging"></div></article></main>
 <dialog id="sheet"><div id="bar"><button id="close">返回项目</button><small>Esc 关闭</small></div><div id="detail"></div></dialog>
 <dialog id="light"><div id="lightbar"><strong></strong><button id="exitPic" aria-label="关闭大图"></button></div><div id="stage"></div><div id="lightfoot"></div></dialog>
 <dialog id="deskPanel"><div class="line"><h2 id="panelTitle"></h2><button id="panelClose">关闭</button></div><div id="panelBody"></div></dialog><div id="toast" hidden></div></body></html>
