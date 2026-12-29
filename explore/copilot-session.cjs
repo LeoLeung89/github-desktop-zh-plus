@@ -7,11 +7,12 @@ async function run(){
  try{
   let prompt='';process.stdin.setEncoding('utf8')
   for await(const data of process.stdin)prompt+=data
+  const request=JSON.parse(prompt)
   await client.start()
   const status=await client.getAuthStatus()
   if(!status.isAuthenticated)return {error:'Copilot 未登录，请先检查 GitHub CLI 或 Copilot 登录。'}
   const session=await client.createSession({availableTools:[],onPermissionRequest:async()=>({kind:'reject'}),workingDirectory:process.cwd()})
-  const response=await session.sendAndWait({prompt},100000)
+  const response=await session.sendAndWait(request,100000)
   return {result:response?.data?.content}
  }finally{await client.stop()}
 }

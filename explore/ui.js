@@ -77,7 +77,7 @@ async function render(){
  }
  if(view==='system')return systemPanel()
  if(view==='help'){
- const a=panel();for(let [h,p] of [['切换项目助手','从右上角下拉菜单选择 Codex、GitHub Copilot 或 WorkBuddy，再点项目卡片或对比页上的按钮。选择会自动保存。'],['GitHub Copilot 与 WorkBuddy','在问答面板输入问题，发送后会交给所选服务处理，可能消耗账号额度。使用项目公开资料和最近四轮问答，不会读取本机代码。关闭面板可从「最近问答」返回，退出增强版后本地问答记录清空。WorkBuddy 自带的命令行需独立登录，也可复制问题到桌面端新任务后粘贴发送。'],['交给 Codex','点击后立即使用当前 Codex 账号额度，只读分析最多三个公开项目。只传公开仓库网址、任务说明和选中的开发板或芯片。完成后可在 Codex 原对话继续追问。'],['自动发现','启动时和运行中每 6 小时联网刷新 ESP32，断网保留旧推荐。人工精选固定保留。物料、芯片、分类和固件匹配来自文字或文件名，可能误判。分数只衡量资料是否齐备，独立固件得 30 分，只有压缩包得 15 分。'],['找开发板项目','进入发现，先选用途和芯片。精选项目只列出已整理的芯片，更多型号请查项目说明。点击图片可放大，方向键切换。全站配图来自公开项目说明，可能包含示意图。加载时会连接图片来源并在本机缓存。'],['想直接用软件','搜索用途 → 点击项目标题 → 核对作者、系统和芯片 → 保存安装包。按文件名初筛，架构未注明的包需自行核对。应用不会替你安装或运行文件。'],['想修改开源软件','克隆会复制项目源码，默认放在外置盘 Projects/GitHub。克隆后到「已克隆项目」打开工作台。源代码通常需要编译，不能直接当成安装包使用。'],['想管理自己的项目','点顶部「本机仓库与同步」回到仓库列表。提交保存到本机，推送才会上传。网页登录后允许浏览器打开增强版即可返回。'],['中文与隐私','中文关键词由词表和本机 Qwen2.5 1.5B 处理，查询会发往 GitHub。通过本机 gh 读取公开仓库，不上传本地项目。模型只读项目资料，不执行其中的命令。AI 结果可能有误，请以原文为准。'],['更新与版本','此版本为非官方本地签名版本。请到左侧「增强版更新」检查版本与网络。收藏提醒只跟踪项目正式发布。翻译词典来自 lldwb/github-desktop-zh-cn，许可证保存在应用资源内。']]){node('h3',h,'',a);node('p',p,'',a)}
+ const a=panel();for(let [h,p] of [['问 Copilot','在卡片、详情或对比页点「问 Copilot」。快速问答查看项目说明节选和最新发布。深度分析按问题选择默认分支源码与文档，参考近期反馈。资料覆盖有限，不能代替编译或实测。两种模式可接着追问。'],['二次开发','在项目或问答里点「二次开发」，填入目标并预览。复制后粘贴给 Codex 或 WorkBuddy。包含仓库和发布页链接、同一组项目在本次运行中的问答与资料链接。不会启动外部助手、调用接口或自动发送。退出前请复制要保留的对话。'],['自动发现','启动时和运行中每 6 小时联网刷新 ESP32，断网保留旧推荐。人工精选固定保留。物料、芯片、分类和固件匹配来自文字或文件名，可能误判。分数只衡量资料是否齐备，独立固件得 30 分，只有压缩包得 15 分。'],['找开发板项目','进入发现，先选用途和芯片。精选项目只列出已整理的芯片，更多型号请查项目说明。点击图片可放大，方向键切换。全站配图来自公开项目说明，可能包含示意图。加载时会连接图片来源并在本机缓存。'],['想直接用软件','搜索用途 → 点击项目标题 → 核对作者、系统和芯片 → 保存安装包。按文件名初筛，架构未注明的包需自行核对。应用不会替你安装或运行文件。'],['想修改开源软件','克隆会复制项目源码，默认放在外置盘 Projects/GitHub。克隆后到「已克隆项目」打开工作台。源代码通常需要编译，不能直接当成安装包使用。'],['想管理自己的项目','点顶部「本机仓库与同步」回到仓库列表。提交保存到本机，推送才会上传。网页登录后允许浏览器打开增强版即可返回。'],['中文与隐私','中文关键词由词表和本机 Qwen2.5 1.5B 处理，查询会发往 GitHub。通过本机 gh 读取公开仓库，不上传本地项目。模型只读项目资料，不执行其中的命令。AI 结果可能有误，请以原文为准。'],['更新与版本','此版本为非官方本地签名版本。请到左侧「增强版更新」检查版本与网络。收藏提醒只跟踪项目正式发布。翻译词典来自 lldwb/github-desktop-zh-cn，许可证保存在应用资源内。']]){node('h3',h,'',a);node('p',p,'',a)}
  btn(a,db.notify?'关闭收藏自动检查与通知':'开启收藏自动检查与通知',async()=>{await call('notify',{on:!db.notify});db=await call('state');render()})
  btn(a,'官方版本记录',()=>call('notes'))
  }
@@ -142,8 +142,7 @@ async function openRepo(r){
  },'primary')
 }
 $('#close').onclick=()=>dlg.close();dlg.onclose=()=>{request++;$('#toast').hidden=true;document.body.append($('#toast'));if(detailTurn!==turn)return;if(['stars','updates'].includes(view))render();else localizeList(listSession)}
-window.desk.listen((k,v)=>{if(k==='job'){currentJob=v;refreshReport();if($('#deskPanel').open&&$('#panelTitle').textContent==='Codex 分析')jobPanel();return}
- if(k==='feed'){if(!db)return;db.feed=v;changeFeed();if(!v.busy&&topic==='esp'&&view==='explore'){const pos=$('main').scrollTop;render();$('main').scrollTop=pos}return}
+window.desk.listen((k,v)=>{ if(k==='feed'){if(!db)return;db.feed=v;changeFeed();if(!v.busy&&topic==='esp'&&view==='explore'){const pos=$('main').scrollTop;render();$('main').scrollTop=pos}return}
  if(k==='page'){if($('#deskPanel').open)$('#deskPanel').close();if($('#light').open)$('#light').close();if(dlg.open)dlg.close();switchPage(v);return}if(k==='maintenance'){if(view==='system')render();return}if(k==='progress')toast(v);else{Object.assign(db,v);status()}})
 var viewStarted=false;function nav(v){viewStarted=true;view=v;page=1;if(db)render()}
 function switchPage(v){$('#query').value='';if(v==='explore'){topic='esp';group='全部';board='';mode='推荐';$('#chip').value=''}nav(v)}
@@ -156,4 +155,4 @@ document.onkeydown=e=>{
  if($('#light').open){if(e.key==='ArrowLeft')$('#previous')?.click();if(e.key==='ArrowRight')$('#next')?.click();return}
  if(e.metaKey&&e.key==='k'&&!dlg.open){e.preventDefault();$('#query').focus();$('#query').select()}
 }
-call('state').then(r=>{db=r;currentJob=r.job||{};setupAssist();$('#arch').textContent=(r.arch==='arm64'?'Apple 芯片':'Intel 芯片')+'　·　本机 AI';status();if(!viewStarted)nav('explore');else render()})
+call('state').then(r=>{db=r;$('#arch').textContent=(r.arch==='arm64'?'Apple 芯片':'Intel 芯片')+'　·　本机 AI';status();if(!viewStarted)nav('explore');else render()})

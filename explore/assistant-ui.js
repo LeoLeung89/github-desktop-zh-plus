@@ -1,103 +1,160 @@
 'use strict'
-const recentChats=new Map()
-let pendingAsk=null
-function provider(){return $('#assistant').value}
-function refreshReport(){
- $('#report').textContent=provider()==='Codex'?(currentJob.running?'分析中…':'Codex 结果'):(pendingAsk?.provider===provider()?'回答中…':'最近问答')
-}
-function setupAssist(){
- const select=$('#assistant')
- if(db.provider&&[...select.options].some(o=>o.value===db.provider))select.value=db.provider
- select.onchange=async()=>{
-  for(const b of document.querySelectorAll('[data-assist]'))labelAI(b)
-  refreshReport()
-  try{await call('chooseAssistant',{provider:provider()})}catch(e){toast(error(e))}
- }
- refreshReport()
-}
-function labelAI(b){
- const codex=provider()==='Codex'
- b.textContent=codex?'交给 Codex':provider()==='WorkBuddy'?'问 WorkBuddy':'问 Copilot'
- b.title=codex?'立即使用当前 Codex 账号额度，发送公开项目地址和所选板型，开始只读分析':'使用 '+provider()+' 提问，确认发送后才会调用服务'
+const discussions=new Map()
+let recentChat,pendingAsk
+function chatFor(items){
+ const ids=items.map(r=>r.id)
+ const target=view==='explore'&&topic==='esp'&&items.some(isBoard)?[board,$('#chip').value].filter(Boolean):[]
+ const key=JSON.stringify(ids.map(s=>s.toLowerCase()).sort())
+ if(!discussions.has(key))discussions.set(key,{ids,target,mode:'quick',goal:''})
+ const x=discussions.get(key)
+ if(x!==pendingAsk)x.target=target
+ return x
 }
 function aiButton(parent,items){
- const b=btn(parent,'',()=>{
-  if(provider()==='Codex')return handoff(items)
-  const target=view==='explore'&&topic==='esp'&&items.some(isBoard)?[board,$('#chip').value].filter(Boolean):[]
-  return askPanel({provider:provider(),ids:items.map(r=>r.id),target})
- },'primary')
- b.dataset.assist='';labelAI(b)
+ btn(parent,'问 Copilot',()=>askPanel(chatFor(items)),'primary')
+ btn(parent,'二次开发',()=>develop(chatFor(items)),'develop')
 }
 function recentAnswer(){
- if(provider()==='Codex')return jobPanel()
- const x=recentChats.get(provider())
- if(x)return askPanel(x)
- toast('请先在项目卡片或对比页点击「问 '+(provider()==='WorkBuddy'?'WorkBuddy':'Copilot')+'」')
+ if(pendingAsk||recentChat)return askPanel(pendingAsk||recentChat)
+ toast('请先在卡片上点「问 Copilot」')
 }
-function sameChat(a,b){return a&&b&&a.provider===b.provider&&a.ids.join()===b.ids.join()&&a.target.join()===b.target.join()}
+function payload(x){return {ids:x.ids,target:x.target,mode:x.mode}}
+function askStatus(){$('#report').textContent=pendingAsk?'回答中…':'最近问答'}
+async function develop(x){
+ if(x===pendingAsk)return askPanel(x)
+ const body=panelBody('二次开发')
+ const box=node('div',null,'chatBox transfer',body)
+ node('strong',x.ids.join('  ·  '),'',box)
+ const history=await call('history',payload(x))
+ if(!box.isConnected)return
+ const deep=history.filter(t=>t.mode==='deep').length
+ node('p','项目链接  ·  '+(history.length-deep)+' 轮快速问答  ·  '+deep+' 轮深度分析','hint',box)
+ node('label','这次想让开发助手做什么？','',box).htmlFor='goal'
+ const goal=node('textarea',null,'',box)
+ goal.id='goal';goal.rows=3;goal.maxLength=2000
+ goal.placeholder='例如：下载源码，在新分支里增加中文设置页，完成后运行测试。'
+ goal.value=x.goal
+ const actions=node('div',null,'actions',box)
+ for(const [name,task] of [
+  ['下载源码','请从项目链接下载或复用源码，核对当前版本、依赖和编译方式，告诉我本地目录。'],
+  ['获取成品','请根据讨论确定适用的版本和设备，从作者发布页下载对应的安装包或固件，核对文件名及校验值。型号不清时先问我。'],
+  ['按讨论开发','请根据下面讨论中我明确提出的需求，获取或复用源码，在独立分支完成修改并运行相关测试。若目标不明确，先列出需要确认的事项。']
+ ])btn(actions,name,()=>{goal.value=task;return refresh()})
+ const local=db.clones?.some(r=>x.ids.includes(r.id))
+ let include
+ if(local){
+  const label=node('label',null,'',box);include=node('input',null,'',label);include.type='checkbox'
+  label.append(' 附上已有本机仓库路径');include.onchange=refresh
+ }
+ const top=node('div',null,'line',box)
+ node('strong','提示词预览','',top)
+ const size=node('small','','',top)
+ const preview=node('textarea',null,'',box)
+ preview.id='draft';preview.readOnly=true;preview.setAttribute('aria-label','提示词预览')
+ const row=node('div',null,'actions',box)
+ const copy=btn(row,'复制提示词',async()=>{
+  try{
+   const text=await call('copyTask',{...params(),preview:preview.value})
+   if(text!==preview.value)throw Error('请重新检查预览')
+   status.textContent='已复制，可直接粘贴给 Codex 或 WorkBuddy。没有自动发送。'
+  }catch(e){status.textContent=error(e)}
+ },'primary')
+ copy.id='copyTask'
+ btn(row,'返回问答',()=>askPanel(x))
+ const status=node('small','','',box);status.setAttribute('role','status')
+ let revision=0
+ function params(){return {...payload(x),goal:x.goal,includePath:!!include?.checked}}
+ async function refresh(){
+  const token=++revision
+  x.goal=goal.value;copy.disabled=true
+  status.textContent='复制后粘贴到 Codex 或 WorkBuddy 即可。不启动应用，不调用它们的接口。'
+  try{
+   const draft=await call('previewTask',params())
+   if(token!==revision)return
+   preview.value=draft;size.textContent=draft.length.toLocaleString()+' 字符';copy.disabled=false
+  }catch(e){status.textContent=error(e)}
+ }
+ goal.oninput=refresh
+ await refresh()
+}
+function renderAnswer(parent,answer){
+ const body=node('div',null,'chatAnswer',parent)
+ // Keep all untrusted Markdown as text, with only inline emphasis and code.
+ for(const chunk of answer.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g)){
+  if(chunk.startsWith('**')&&chunk.endsWith('**')&&chunk.length>4)node('strong',chunk.slice(2,-2).replace(/`([^`]+)`/g,'$1'),'',body)
+  else if(chunk.startsWith('`')&&chunk.endsWith('`')&&chunk.length>2)node('code',chunk.slice(1,-1),'',body)
+  else body.append(chunk)
+ }
+}
 async function askPanel(x){
- const wb=x.provider==='WorkBuddy'
- if(sameChat(recentChats.get(x.provider),x))x=recentChats.get(x.provider)
- if(sameChat(pendingAsk,x))x=pendingAsk
- recentChats.set(x.provider,x)
- const body=panelBody(x.provider+' · 项目问答')
+ recentChat=x
+ const body=panelBody('GitHub Copilot · 项目问答')
  const box=node('div',null,'chatBox',body)
  node('strong',[...x.ids,...x.target].join('  ·  '),'',box)
- node('p','发送后，'+x.provider+' 将收到问题、公开项目简介、README 节选、最新发布附件名和最近四轮问答，可能消耗账号额度。请勿输入密钥或私人资料。','hint',box)
  const log=node('div',null,'chatLog',box)
  const compose=node('div',null,'compose',box)
+ const modes=node('div',null,'actions modes',compose)
+ for(const [mode,name] of [['quick','快速问答'],['deep','深度分析']]){
+  const b=btn(modes,name,()=>{x.mode=mode;statusLine()});b.dataset.askMode=mode
+ }
+ const info=node('small','','',modes)
  const notice=node('div',null,'chatNotice',compose);notice.setAttribute('role','status')
  const input=node('textarea',null,'',compose);input.id='question';input.rows=2;input.maxLength=1500
- input.placeholder='想了解这个项目的哪一部分？  ⌘ Enter 发送'
+ input.placeholder='输入问题，或接着上文追问。⌘ Enter 发送'
  input.setAttribute('aria-label','项目问题')
  const line=node('div',null,'actions',compose)
  const send=btn(line,'发送问题',async()=>{
   if(pendingAsk){notice.textContent='请等待上一条回答完成';return}
   x.question=input.value.trim()
   if(!x.question){notice.textContent='请先输入问题';input.focus();return}
-  pendingAsk=x;refreshReport();statusLine();$('#deskPanel').scrollTop=$('#deskPanel').scrollHeight
-  try{await call('askProject',x);x.question='';x.error=''}
+  pendingAsk=x;askStatus();statusLine();$('#deskPanel').scrollTop=$('#deskPanel').scrollHeight
+  try{await call('askProject',{...payload(x),question:x.question});x.question='';x.error=''}
   catch(e){x.error=error(e)}
   finally{
-   pendingAsk=null;refreshReport()
-   if($('#deskPanel').open&&sameChat(x,recentChats.get(x.provider))&&$('#panelTitle').textContent===x.provider+' · 项目问答')await askPanel(x)
+   pendingAsk=null;askStatus()
+   if($('#deskPanel').open&&x===recentChat&&$('#panelTitle').textContent==='GitHub Copilot · 项目问答')await askPanel(x)
   }
  },'primary')
  send.id='askSend'
  const stop=btn(line,'停止',async()=>{await call('stopQuestion');notice.textContent='正在停止…'})
- const copy=btn(line,wb?'复制并打开 WorkBuddy ↗':'复制并打开 Copilot 网页 ↗',async()=>{
-  try{await call('copyForAI',{...x,question:input.value});notice.textContent='已复制项目链接和问题，请在新对话中按 ⌘V 粘贴并发送。'}
-  catch(e){notice.textContent=error(e)}
- })
- copy.id='copyAI'
- if(wb)node('small','直接问答需要 WorkBuddy 附带的 CodeBuddy CLI 登录。也可复制到桌面端，在新任务中粘贴发送。','',compose)
+ const dev=btn(line,'二次开发',()=>develop(x),'develop')
+ node('small','发送公开资料及近期问答，可能消耗额度。退出后清空。','',line)
  function statusLine(){
-  const busy=sameChat(pendingAsk,x)
-  stop.hidden=!busy;send.hidden=busy;copy.disabled=input.disabled=!!busy
-  notice.textContent=busy?'正在读取公开资料并等待 '+x.provider+' 回答…':x.error||''
+  const busy=pendingAsk===x
+  stop.hidden=!busy;send.hidden=busy;dev.disabled=input.disabled=busy
+  for(const button of modes.querySelectorAll('button')){
+   const active=button.dataset.askMode===x.mode
+   button.classList.toggle('on',active);button.setAttribute('aria-pressed',String(active));button.disabled=busy
+  }
+  const deep=x.mode==='deep'
+  info.textContent=deep?'按需查源码、文档与近期反馈，耗时较长':'查看项目介绍与最新发布'
+  send.textContent=deep?'开始分析':'发送问题'
+  notice.textContent=busy?(deep?'正在查阅公开源码、文档与反馈，等待 Copilot 分析…':'正在核对项目说明与发布，等待 Copilot 回答…'):x.error||''
  }
  input.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();send.click()}}
  input.oninput=()=>{x.question=input.value}
- const history=await call('history',x)
+ const history=await call('history',payload(x))
  if(!box.isConnected)return
  if(!history.length){
+  node('p','先了解用途，也可以直接查源码。切换模式后能继续追问。','',log)
   const sample=node('div',null,'actions',log)
-  for(const s of ['这个项目能做什么？','需要哪些硬件？','有能直接使用的安装包或固件吗？']){
-   btn(sample,s,()=>{if(!input.disabled){input.value=x.question=s;input.focus()}})
+  for(const [s,m] of [['有可以直接使用的成品吗？','quick'],['需要哪些硬件或环境？','quick'],['从源码看，二次开发应从哪里入手？','deep']]){
+   btn(sample,s,()=>{if(!input.disabled){x.mode=m;statusLine();input.value=x.question=s;input.focus()}})
   }
  }
  for(const t of history){
   node('div',t.q,'userQuery',log)
   const answer=node('div',null,'panel',log)
-  node('small',x.provider,'',answer)
-  node('div',t.a,'chatAnswer',answer)
-  node('small',t.refs.join(' ／ '),'',answer)
+  node('small',(t.mode==='deep'?'深度分析':'快速问答')+(t.target?' · '+t.target:''),'answerType',answer)
+  renderAnswer(answer,t.a)
+  const refs=node('details',null,'sources',answer)
+  node('summary',t.refs.join(' ／ '),'',refs)
+  for(const url of t.links){
+   const name=decodeURIComponent(url.replace('https://github.com/','').replace(/\/blob\/[\da-f]{40,64}\//,'/'))
+   btn(refs,name+' ↗',()=>call('sourceLink',{...payload(x),url}))
+  }
  }
- if(history.length){
-  const refs=node('div',null,'actions',log)
-  for(const id of x.ids)btn(refs,'核对发布页 · '+id+' ↗',()=>call('external',{id,releases:true}))
- }
- input.value=x.question??(x.ids.length>1?'请比较这些项目的用途、上手难度和适用条件，建议先试哪一个？':'')
+ input.value=x.question??(x.ids.length>1?'比较这些项目的用途、上手难度和适用条件，建议先试哪一个？':'')
  statusLine()
  if(!input.disabled)input.focus({preventScroll:true})
  $('#deskPanel').scrollTop=$('#deskPanel').scrollHeight

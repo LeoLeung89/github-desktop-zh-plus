@@ -1,6 +1,6 @@
 const {app,BrowserWindow,Menu,ipcMain,shell,dialog,Notification}=require('electron')
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process'),c=require('./core.cjs')
-const feed=require('./discover.cjs'),agent=require('./codex.cjs'),match=require('./match.js')
+const feed=require('./discover.cjs'),match=require('./match.js')
 const ai=require('./assistants.cjs')
 const smoke=process.env.LEO_ZH_CHECK
 if(smoke)require('./selftest.cjs')
@@ -87,42 +87,23 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  switch(op){
  case 'refresh':if(!smoke)await feed.refresh(send);return
  case 'firmware':return download(id,x.name,true)
- case 'chooseAssistant':
- if(!ai.names.includes(x.provider))throw Error('请选择助手')
- db.provider=x.provider;save();return
  case 'history':return ai.history(x)
  case 'askProject':return ai.ask(x)
  case 'stopQuestion':ai.stop();return
- case 'copyForAI':{
- if(!ai.names.slice(1).includes(x.provider))throw Error('请选择助手')
- const {ids,target}=ai.selection(x)
- const text=ai.task(ids,target,String(x.question||'').trim().slice(0,1500)||'请评估用途、兼容性和上手方法。')
- if(smoke)return text
- require('electron').clipboard.writeText(text)
- if(x.provider==='WorkBuddy'){
- const err=await shell.openPath('/Applications/WorkBuddy.app')
- if(err)throw Error('已复制问题，未能打开 WorkBuddy，请手动打开。')
- }else await shell.openExternal('https://github.com/copilot')
- return
- }
- case 'handoff':{
- if(!Array.isArray(x.ids)||!x.ids.length||x.ids.length>3)throw Error('项目数量错误')
- const ids=x.ids.map(c.valid)
- const target=(x.target||[]).filter(t=>typeof t==='string'&&/^[a-zA-Z0-9 一-龥-]{1,32}$/.test(t)).slice(0,2).join(' / ')
- if(smoke)return {ids,report:'隔离测试 · '+agent.prompt(ids,target)}
- await Promise.all(ids.map(k=>c.repo(k)))
- return agent.start(ids,target,(k,j)=>{
- send(k,j)
- if(j.success&&j.thread)setTimeout(()=>shell.openExternal('codex://threads/'+j.thread).catch(()=>send('progress','请点击「在 Codex 中打开对话」')),750)
- })
- }
- case 'stopJob':agent.stop();return
+ case 'previewTask':return ai.task(x,db.clones)
  case 'copyTask':{
- const text=Array.isArray(x.ids)?agent.prompt(x.ids.slice(0,3).map(c.valid),String(x.target||'').slice(0,70)):agent.get().text
- if(text)require('electron').clipboard.writeText(text)
- return
+ const text=ai.task(x,db.clones)
+ if(text!==x.preview)throw Error('讨论内容已更新，请刷新预览后复制。')
+ if(smoke)return text
+ const clip=require('electron').clipboard
+ clip.writeText(text)
+ if(clip.readText()!==text)throw Error('剪贴板写入失败，可在预览里手动复制。')
+ return text
  }
- case 'thread':if(agent.get().thread)return shell.openExternal('codex://threads/'+agent.get().thread);return
+ case 'sourceLink':{
+ if(!ai.history(x).some(t=>t.links.includes(x.url))||!/^https:\/\/github\.com\//.test(x.url))throw Error('资料链接无效')
+ return shell.openExternal(x.url)
+ }
  case 'maintenance':return maintenance(x)
  case 'photo':return require('./media.cjs').photo(id,x.index)
  case 'source':{
@@ -131,7 +112,7 @@ ipcMain.handle('desk',async(e,op,x={})=>{
  if(url)return shell.openExternal(url)
  return
  }
- case 'state':return {...db,feed:feed.snapshot(),job:agent.get(),catalog:require('./media.cjs').catalog,smoke:!!smoke,arch:os.arch(),version:app.getVersion()}
+ case 'state':return {...db,feed:feed.snapshot(),catalog:require('./media.cjs').catalog,smoke:!!smoke,arch:os.arch(),version:app.getVersion()}
  case 'desktop':return desktop()
  case 'search':return c.search(x)
  case 'repo':return c.repo(id)
@@ -173,7 +154,7 @@ app.whenReady().then(()=>{
   const refresh=()=>feed.refresh(send)
   setTimeout(refresh,2200)
   setInterval(refresh,6*3600000)
-  app.on('before-quit',()=>{agent.stop();ai.stop()})
+  app.on('before-quit',()=>{ai.stop()})
  }
  if(!smoke&&db.notify&&db.stars.length)setTimeout(check,4000)
  setInterval(()=>{if(db.notify&&db.stars.length)check()},6*3600000)

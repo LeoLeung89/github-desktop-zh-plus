@@ -1,5 +1,5 @@
 const chosen=new Map()
-let mode='推荐',pool=[],board='',currentJob={}
+let mode='推荐',pool=[],board=''
 function assessHere(r,a,text){
  const picked=view==='explore'&&topic==='esp'
  return assess(r,a,text,picked?board:'',picked?$('#chip').value:'')
@@ -30,7 +30,7 @@ function setupHub(){
  select.onchange=()=>{board=select.value;page=1;render()}
  btn(area,'刷新推荐',()=>call('refresh')).id='reload'
  btn($('#tools'),'对比 0 / 3',compare).id='compare'
- btn($('#tools'),'最近结果',()=>recentAnswer()).id='report'
+ btn($('#tools'),'最近问答',()=>recentAnswer()).id='report'
  $('#panelClose').onclick=()=>$('#deskPanel').close()
 }
 function changeFeed(){
@@ -154,26 +154,6 @@ function compare(){
   })
  }
  node('p','分数反映公开资料和可用附件的完整度，不能证明产品质量、商用许可或硬件兼容。','hint',body)
-}
-function jobPanel(){
- const body=panelBody('Codex 分析')
- const j=currentJob
- if(!j.ids){node('p','点击卡片上的「交给 Codex」，将公开仓库地址和选择的板型交给本机 Codex CLI。使用当前账号额度，按只读模式执行。','',body);return}
- node('h3',j.ids.join(' / '),'',body)
- const line=node('div',null,'actions',body)
- if(j.running)btn(line,'停止分析',()=>call('stopJob'))
- if(j.thread)btn(line,'在 Codex 中打开对话 ↗',()=>call('thread'),'primary')
- btn(line,'复制任务',()=>call('copyTask',j.retry))
- node('pre',j.report,'panel',body)
- node('small','只保留本次运行中最近一项结果。开始分析会使用 Codex 额度。退出应用将停止未完成任务。','',body)
-}
-async function handoff(items){
- if(currentJob.running)return jobPanel()
- const target=view==='explore'&&topic==='esp'&&items.some(isBoard)?[board,$('#chip').value].filter(Boolean):[]
- const ids=items.map(r=>r.id)
- try{currentJob=await call('handoff',{ids,target})}
- catch(e){if(!currentJob.running)currentJob={ids,report:error(e)+'。可复制任务后在 Codex 中继续。',retry:{ids,target}}}
- jobPanel()
 }
 function moreTools(r,box,hardware){
  const tools=node('div',null,'actions',box)
