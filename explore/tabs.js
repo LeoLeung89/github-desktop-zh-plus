@@ -4,7 +4,7 @@
  const tab=document.createElement('nav')
  tab.id='leoNav'
  const items=[['home','本机仓库与同步'],['explore','探索开源'],['stars','我的收藏'],['system','增强版更新']]
- function highlight(id){for(const b of tab.children)b.classList.toggle('selected',b.dataset.key===id)}
+ function highlight(id){for(const b of tab.querySelectorAll("button[data-key]"))b.classList.toggle('selected',b.dataset.key===id)}
  for(const [id,text] of items){
  const b=document.createElement('button')
  b.dataset.key=id;b.textContent=text;b.type='button';b.onclick=()=>ipcRenderer.send('leo-tab',id)
@@ -18,7 +18,16 @@
 })[id])
  svg.append(path);b.prepend(svg);tab.append(b)
  }
+
+ const credit=document.createElement('span')
+ credit.className='yt-credit'
+ credit.setAttribute('aria-label','中文增强版作者 梁粤Leo')
+ const label=document.createElement('small'),sign=document.createElement('b')
+ label.textContent='中文增强'
+ sign.textContent='Leo'
+ credit.append(label,'梁粤',sign)
+ tab.append(credit)
  document.body.append(tab);highlight('home')
  ipcRenderer.on('leo-active',(_,id)=>highlight(id))
- ipcRenderer.on('leo-ready',()=>{tab.lastChild.textContent='更新已就绪 ●'})
+ ipcRenderer.on('leo-ready',()=>{tab.querySelector('button[data-key="system"]').lastChild.textContent='更新已就绪 ●'})
 })()

@@ -4,3 +4,10 @@
 #desktop-app-container{position:absolute;top:44px;bottom:0;height:calc(100% - 44px)!important}
 body.platform-darwin #desktop-app-title-bar{display:none!important}
 #leoNav button{display:flex;align-items:center;gap:7px}#leoNav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+/* Keep attribution outside the repository, code, and authorization views. */
+#leoNav .yt-credit{position:absolute;right:16px;display:flex;align-items:baseline;gap:7px;color:#d4e3ef;white-space:nowrap;pointer-events:none;user-select:none;letter-spacing:.25px;font:600 13px -apple-system,"PingFang SC",sans-serif}
+#leoNav .yt-credit small{font-size:10px;font-weight:450;opacity:.79}
+#leoNav .yt-credit b{font-style:italic;font-size:14px;letter-spacing:-.2px;margin-left:-5px}
+@media(max-width:900px){#leoNav .yt-credit small{display:none}#leoNav .yt-credit{right:10px}}
+@media(max-width:760px){#leoNav{padding-right:70px;gap:1px}#leoNav button{padding:0 6px;font-size:12px}}
+@media(max-width:635px){#leoNav button svg{display:none}}
