@@ -14,7 +14,29 @@ archive="$tmp/official.zip"
 if [[ -n "${2:-}" ]];then cp "$2" "$archive"
 else
  echo "正在下载 GitHub Desktop 4.0.1（约 556 MB）…"
- curl -q --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 25 --max-time 1800 --max-filesize 950000000 -o "$archive" 'https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktop-arm64.zip'
+ url='https://desktop.githubusercontent.com/releases/4.0.1-53be01da/GitHubDesktop-arm64.zip'
+ expected=556370063
+ for attempt in 1 2 3 4; do
+  size=0
+  if [[ -f "$archive" ]]; then size=$(stat -f %z "$archive"); fi
+  if (( size == expected )); then break; fi
+  if (( attempt > 1 )); then
+   echo "正在重试下载（已收到 $((size/1000000)) MB，共 556 MB）…"
+   sleep "$attempt"
+  fi
+  status=0
+  curl -q --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 25 --max-time 1800 --speed-limit 1024 --speed-time 60 --max-filesize 950000000 --continue-at - -o "$archive" "$url" || status=$?
+  if [[ -f "$archive" ]] && [[ "$(stat -f %z "$archive")" == "$expected" ]]; then break; fi
+  case "$status" in
+   33|36) : > "$archive" ;; # Server could not resume. Start a fresh transfer.
+   0|5|6|7|16|18|22|28|52|55|56|92) ;;
+   *) echo "下载失败（$status），请检查网络和磁盘空间。"; exit 1 ;;
+  esac
+ done
+ if [[ ! -f "$archive" ]] || [[ "$(stat -f %z "$archive")" != "$expected" ]]; then
+  echo '官方安装包下载未完成。请确认能连接 GitHub 后重新安装。'
+  exit 1
+ fi
 fi
 echo '正在核对下载文件与 GitHub 开发者签名…'
 openssl dgst -sha256 "$archive" | grep -q '4c1540be04b815376fafdb5680c2d3a6085b8ef469ee8050510b200db2a080ce$' || { echo '官方包校验不一致，已停止。';exit 1; }

@@ -6,7 +6,7 @@
 
 基于 GitHub Desktop 的非官方中文增强版。顶部切换「探索开源」和「本机仓库与同步」，从看项目到管理版本都在一个窗口里完成。
 
-**[下载 Mac 安装助手 · 0.1.2 测试版](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.2/TanyuanHub-0.1.2-arm64-test.zip)**　·　[安装说明](INSTALL.md)　·　[发行记录与校验文件](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/tag/v0.1.2)
+**[下载 Mac 安装助手 · 0.1.3 测试版](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.3/TanyuanHub-0.1.3-arm64-test.zip)**　·　[安装说明](INSTALL.md)　·　[发行记录与校验文件](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/tag/v0.1.3)
 
 适用 Apple 芯片 Mac（macOS 13 及以上）。解压 ZIP，打开「探源Hub安装助手」，选择「安装到我的应用程序」。首次安装需从 GitHub 下载约 556 MB，请预留 5 GB 空间。
 

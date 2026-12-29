@@ -4,7 +4,7 @@ SHA256 e4beb95b5a338a2fcb22a5cb5c846f8147e71a3562f627cc7d1f06f978eac8a2
 See dict-LICENSE and apply.cjs
 Local inference via MLX Qwen2.5-1.5B-Instruct-4bit.
 
-探源Hub 0.1.2 • unofficial local integration for Apple Silicon
+探源Hub 0.1.3 • unofficial local integration for Apple Silicon
 Copyright (c) 2026 LeoLeung89 and contributors
 Original enhancements and installer under GPL-3.0-only. See LICENSE.
 Modified for local generation, Chinese localization, repository browsing and optional AI assistance.

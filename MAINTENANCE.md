@@ -1,4 +1,4 @@
-# 探源Hub 0.1.2 · 测试版维护说明
+# 探源Hub 0.1.3 · 测试版维护说明
 
 默认位置为 ~/Applications/探源Hub.app，数据在 ~/Library/Application Support/Yuantan。安装助手不会迁移旧版的账户、收藏、仓库记录或模型。
 
