@@ -2,7 +2,7 @@
 
 # 探源Hub
 
-[功能介绍与使用指南](https://leoleung89.github.io/github-desktop-zh-plus/) · [下载离线 HTML（两版通用，约 3 MB）](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.1/TanyuanHub-Guide.html)
+[功能介绍与使用指南](https://leoleung89.github.io/github-desktop-zh-plus/) · [下载离线 HTML（两版通用）](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.3/TanyuanHub-Guide.html)
 
 **在 Mac 上发现开源项目，用中文读懂它，再决定要不要动手开发。**
 
@@ -10,8 +10,8 @@
 
 | 选择版本 | 适合你做什么 | 怎么安装 |
 | --- | --- | --- |
-| [下载轻量版 0.1.1](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.1/TanyuanHub-Lite-0.1.1-arm64.zip) | 搜索、热门榜、收藏、本机 AI 分析、复制开发提示词 | 原生 Mac 应用，解压打开，约 3 MB |
-| [下载完整版 0.1.4](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.4/TanyuanHub-0.1.4-arm64-test.zip) | 还需要管理本机仓库、比较改动、提交和同步，或在应用内问 Copilot | 运行安装助手，另下载约 556 MB，装好约 1.21 GB |
+| [下载轻量版 0.1.3](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/lite-v0.1.3/TanyuanHub-Lite-0.1.3-arm64.zip) | 六个图文专题、热门榜、AI 找项目、问答、深度分析、项目对比 | 原生 Mac 应用，解压打开，2.40 MB |
+| [下载完整版 0.1.4](https://github.com/LeoLeung89/github-desktop-zh-plus/releases/download/v0.1.4/TanyuanHub-0.1.4-arm64-test.zip) | 增强版，支持管理本机仓库、比较改动、提交和同步，或在应用内问 Copilot | 运行安装助手，另下载约 556 MB，装好约 1.21 GB |
 
 两款都使用本地签名，未经 Apple 公证，首次打开可能被 macOS 拦截。请先阅读[轻量版说明](lite/README.md)或[完整版安装说明](INSTALL.md)。
 
@@ -24,11 +24,15 @@
 
 ## 轻量版 · 解压就能找项目
 
-从「截图」「小智」这样的关键词开始，也可粘贴仓库地址。热门榜按日、周、月切换。在项目详情中用可用的系统模型或已有 MLX 环境分析 README，或复制问题到 Copilot 网页。开发目标和分析可以一起复制给 Codex 或 WorkBuddy。
+从「截图」「小智」这样的关键词开始，也可粘贴仓库地址。热门榜按日、周、月切换。在「AI 找项目」里描述需求，点「问 Copilot」快速提问或深度分析。选 2 至 3 个项目对比，再把讨论复制给 Codex 或 WorkBuddy。
+
+**无需安装增强版。** 轻量版优先复用兼容增强版或本机 Copilot CLI。没有可用组件时，点「按需安装」确认下载官方 CLI（约 173 MB），按提示在终端登录。需要有 Copilot 权限的账号，可能消耗额度。普通搜索和收藏无需 Copilot。
 
 ![探源Hub 轻量版](screenshots/lite-light.png)
 
-## 完整版 · 从发现项目到提交代码
+![小智 AI 问答示例](screenshots/lite-dark.png)
+
+## 完整版（增强版） · 从发现项目到提交代码
 
 基于 GitHub Desktop 的非官方中文增强版。顶部切换「探索开源」和「本机仓库与同步」，从看项目到管理版本都在一个窗口里完成。
 

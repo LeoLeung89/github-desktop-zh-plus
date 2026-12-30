@@ -12,6 +12,9 @@ struct Project: Codable, Identifiable, Hashable {
     var lang: String? = nil
     var license: String? = nil
     var photos: [String]? = nil
+    var group:String? = nil
+    var kind:String? = nil
+    var stage:String? = nil
     var url: URL { URL(string:"https://github.com/"+id)! }
     var title: String { name ?? String(id.split(separator:"/").last ?? "") }
     var intro: String { [desc,note].compactMap{$0}.joined(separator:"\n") }
@@ -36,9 +39,15 @@ enum Hub {
               let text=try? String(contentsOf:file,encoding:.utf8) else { return [] }
         return text.components(separatedBy:"\n## ").dropFirst().map{$0.trimmingCharacters(in:.whitespacesAndNewlines)}
     }()
-    static let catalog: [Project] = ["catalog","games"].flatMap { file -> [Project] in
+    static let catalog: [Project] = ["catalog","games","topics"].flatMap { file -> [Project] in
         guard let url = Bundle.main.url(forResource:file,withExtension:"json"),
               let data = try? Data(contentsOf:url) else { return [] }
+        if file=="topics",let rows=try? JSONDecoder().decode([[String]].self,from:data) {
+            return rows.compactMap { r in
+                guard r.count == 4,valid(r[1]) else {return nil}
+                return Project(id:r[1],name:r[2],scope:r[0],desc:r[3])
+            }
+        }
         return (try? JSONDecoder().decode([Project].self,from:data)) ?? []
     }
     static func keywords(_ text:String) -> String {

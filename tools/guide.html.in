@@ -44,20 +44,20 @@ dialog{border:0;background:var(--card);color:var(--fg);border-radius:20px;paddin
 <p>搜「截图」找现成工具，或从小智 AI 开始研究 ESP32。先看界面和发布文件，再决定下载软件、分析代码，还是动手修改。</p>
 <div class="buttons"><a class="cta primary" href="#choose">选择适合我的版本</a><a class="cta" href="#start">看操作示例</a></div>
 <small>免费开源 · 非 GitHub 官方产品 · 当前为测试版</small></div>
-<figure><picture><source media="(prefers-color-scheme:dark)" srcset="@dark@"><img src="@light@" alt="轻量版的精选项目和左侧分类"></picture><figcaption>轻量版 · 浏览项目截图，点书签保存到本机</figcaption></figure></section>
+<figure><picture><source media="(prefers-color-scheme:dark)" srcset="@dark@"><img src="@light@" alt="轻量版操作示例"></picture><figcaption>轻量版 · 从项目卡片进入 Copilot 问答</figcaption></figure></section>
 <section id="choose" class="block"><div class="eyebrow">下载与安装</div><h2>只想找软件，还是也要管理代码？</h2>
 <div class="grid"><article><strong>日常找软件 · 轻量版 @lv@</strong><h3>解压就能用</h3>
-<p>用中文关键词搜索、浏览热门榜、收藏项目。可选本机 AI 分析，或把问题复制到 Copilot 网页。</p>
-<p>下载约 2.8 MB。解压后把应用拖到「应用程序」或外置盘。无需下载 GitHub Desktop。</p>
+<p>浏览六个专题和图文热榜，或用 Copilot 找项目、快速问答、深度分析、对比 2 至 3 个项目。</p>
+<p>下载 2.40 MB。解压后把应用拖到「应用程序」或外置盘。无需增强版。Copilot 优先复用已有组件，缺少时可按需下载官方 CLI（约 173 MB），按提示在终端登录。需要账号权限，可能消耗额度。</p>
 <a class="cta primary" href="@lite@">下载轻量版 ZIP ↓</a><a href="@lr@">发行说明与校验值 ↗</a></article>
-<article><strong>需要提交与同步 · 完整版 @fv@</strong><h3>从看项目到推送代码</h3>
+<article><strong>需要提交与同步 · 完整版（增强版） @fv@</strong><h3>从看项目到推送代码</h3>
 <p>在同一窗口克隆仓库、比较改动、切换分支和推送。可以在应用内问 Copilot，需单独授权。</p>
 <p>安装助手约 10.5 MB，另下载约 556 MB，装好约 1.21 GB。解压运行助手，安装时建议预留 5 GB。</p>
 <a class="cta" href="@full@">下载完整版安装助手 ↓</a><a href="@fr@">发行说明与校验值 ↗</a></article></div>
 <div class="note"><b>首次打开前</b>　两版可并存，收藏分别保存。两版均为本地签名，未经 Apple 公证。请核对发行页和校验值。遇到无法验证开发者的提示，先看<a href="#safety" id="safetyLink">安装注意事项</a>。不要关闭系统安全功能。</div></section>
 <section id="start" class="block"><div class="eyebrow">操作示例</div><h2>用小智 AI 试一次</h2>
 <div class="feature"><figure><img loading="lazy" src="@handoff@" alt="完整版中小智 AI 的二次开发提示词预览"><figcaption>完整版 · 二次开发提示词预览</figcaption></figure>
-<div><h3>从一个名字到一条开发任务</h3><ol><li>搜「小智」或粘贴 <a href="https://github.com/78/xiaozhi-esp32">78/xiaozhi-esp32</a> 的仓库地址，确认作者、板型和发布文件。</li><li>在轻量版点「查看项目」，使用已配置的本机模型，或复制问题到 Copilot 网页。完整版可直接点「问 Copilot」。</li><li>在「二次开发」里写下「帮我核对这块板的固件和接线说明」。检查提示词，复制给 Codex 或 WorkBuddy。关闭前保存需要的回答。</li></ol></div></div>
+<div><h3>从一个名字到一条开发任务</h3><ol><li>搜「小智」或粘贴 <a href="https://github.com/78/xiaozhi-esp32">78/xiaozhi-esp32</a> 的仓库地址，确认作者、板型和发布文件。</li><li>点「问 Copilot」，先问适配的开发板，再切换「深度分析」追问源码和依赖。</li><li>在「二次开发」里写下「帮我核对这块板的固件和接线说明」。检查提示词，复制给 Codex 或 WorkBuddy。关闭前保存需要的回答。</li></ol></div></div>
 <div class="feature"><figure><img loading="lazy" src="@git@" alt="示例仓库中 README 文件新增的内容和提交按钮"><figcaption>完整版 · 绿色区域是新增内容</figcaption></figure><div><h3>改完代码，怎么让别人看到？</h3><ol><li>点「本机仓库与同步」，核对仓库和分支。查看逐行差异，勾选需要提交的文件，排除密码和私人配置。</li><li>写摘要，提交到本机。此时远端还没有这次改动。</li><li>首次发布时核对公开范围。已有远端时先获取更新，按需拉取，确认没有冲突再推送。</li></ol></div></div></section>
 <section id="guide" class="block"><div class="eyebrow">使用方法与注意事项</div><h2>按你手上的版本查</h2>
 <p>轻量版入口在左侧栏下方。完整版点「探索开源」→「使用说明」。新版应用里的指南都支持离线查阅。</p>

@@ -1,0 +1,16 @@
+[
+["ai","ollama/ollama","Ollama","在本机运行和管理大语言模型。"],
+["ai","open-webui/open-webui","Open WebUI","用浏览器管理模型和对话。"],
+["ai","CherryHQ/cherry-studio","Cherry Studio","在一个桌面里切换多个 AI 助手。"],
+["ai","ggml-org/whisper.cpp","whisper.cpp","在本机把语音转成文字。"],
+["ai","Comfy-Org/ComfyUI","ComfyUI","用节点搭建图像生成流程。"],
+["house","home-assistant/core","Home Assistant","集中管理家中设备，设置自动化。"],
+["house","esphome/esphome","ESPHome","配置传感器和开关，接入智能家居。"],
+["house","Koenkk/zigbee2mqtt","Zigbee2MQTT","通过 MQTT 管理 Zigbee 设备。"],
+["house","homebridge/homebridge","Homebridge","让更多设备接入 Apple 家庭。"],
+["media","obsproject/obs-studio","OBS Studio","录制屏幕、切换场景和直播。"],
+["media","HandBrake/HandBrake","HandBrake","压缩和转换视频文件。"],
+["media","mifi/lossless-cut","LosslessCut","快速剪切视频片段，减少重新编码。"],
+["media","darktable-org/darktable","darktable","整理照片，处理 RAW 原片。"],
+["media","immich-app/immich","Immich","在自己的服务器备份和浏览照片。"]
+]
